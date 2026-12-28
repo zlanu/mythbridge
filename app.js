@@ -1,310 +1,1115 @@
 // ============================================================
-// Emblem illustrations — inline SVG scenes. Each legend's art
-// uses a border style and palette drawn from its era & place.
+// Emblem illustrations — inline SVG, one shared house style.
+// Every card is the same composition: a lit medallion holding
+// an ink silhouette of that legend's own subject (the creature,
+// object or place the story turns on), set on a ground patterned
+// with ornament drawn from the culture's own textiles, carving or
+// pottery. Pattern families are chosen by culture, not by
+// continent, and avoid sacred or clan-owned designs (see
+// ART-NOTES in the pull request for the reasoning per culture).
 // ============================================================
-function stars(op, color) {
-  op = op || 0.7;
-  color = color || "#f0c674";
-  let s = "";
-  const pts = [[12,14],[30,8],[52,18],[74,10],[96,16],[118,8],[140,14],[22,40],[148,38],[100,36],[60,34],[136,60],[16,62]];
-  pts.forEach((p, i) => { s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (i % 3 === 0 ? 1.6 : 1) + '" fill="' + color + '" opacity="' + op + '"/>'; });
-  return s;
+function eMix(a, b, t) {
+  const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const x = p(a), y = p(b);
+  return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join("");
 }
-// Decorative border strips, each style native to an era/place.
-function frame(style, c1, c2) {
-  const b = [];
-  if (style === "batik") { // songket/batik dots — Malay world
-    for (let x = 6; x < 160; x += 14) { b.push('<circle cx="' + x + '" cy="5" r="3" fill="' + c2 + '"/><circle cx="' + (x + 7) + '" cy="10" r="2" fill="' + c1 + '"/>'); }
-    for (let x = 6; x < 160; x += 14) { b.push('<circle cx="' + x + '" cy="125" r="3" fill="' + c2 + '"/><circle cx="' + (x + 7) + '" cy="120" r="2" fill="' + c1 + '"/>'); }
-  } else if (style === "meander") { // greek key
-    for (let x = 4; x < 160; x += 20) { b.push('<path d="M' + x + ' 3 h12 v8 h-8 v-4 h4" stroke="' + c2 + '" stroke-width="1.6" fill="none"/><path d="M' + x + ' 127 h12 v-8 h-8 v4 h4" stroke="' + c2 + '" stroke-width="1.6" fill="none"/>'); }
-  } else if (style === "knot") { // celtic/norse interlace hint
-    for (let x = 6; x < 160; x += 26) { b.push('<path d="M' + x + ' 10 q6 -8 12 0 q-6 8 -12 0 M' + x + ' 120 q6 8 12 0 q-6 -8 -12 0" stroke="' + c2 + '" stroke-width="1.8" fill="none"/>'); }
-  } else if (style === "greca") { // mesoamerican step-fret
-    for (let x = 4; x < 160; x += 22) { b.push('<path d="M' + x + ' 10 v-6 h8 v6 h-4 v-3" stroke="' + c2 + '" stroke-width="2" fill="none"/><path d="M' + x + ' 120 v6 h8 v-6 h-4 v3" stroke="' + c2 + '" stroke-width="2" fill="none"/>'); }
-  } else if (style === "hiero") { // egyptian glyph strip
-    for (let x = 8; x < 160; x += 18) { b.push('<rect x="' + x + '" y="3" width="4" height="9" fill="' + c2 + '" opacity="0.85"/><circle cx="' + (x + 10) + '" cy="8" r="3.4" fill="' + c1 + '"/><rect x="' + x + '" y="118" width="4" height="9" fill="' + c2 + '" opacity="0.85"/><circle cx="' + (x + 10) + '" cy="122" r="3.4" fill="' + c1 + '"/>'); }
-  } else if (style === "lotus") { // buddhist lotus petal strip
-    for (let x = 6; x < 160; x += 16) { b.push('<path d="M' + x + ' 12 q4 -9 8 0 q-4 -4 -8 0" fill="' + c2 + '"/><path d="M' + x + ' 118 q4 9 8 0 q-4 4 -8 0" fill="' + c2 + '"/>'); }
-  } else if (style === "wave") { // east asian seigaiha waves
-    for (let x = 4; x < 160; x += 20) { b.push('<path d="M' + x + ' 10 a8 8 0 0 1 16 0 M' + (x + 4) + ' 10 a4 4 0 0 1 8 0" stroke="' + c2 + '" stroke-width="1.5" fill="none"/><path d="M' + x + ' 120 a8 8 0 0 0 16 0 M' + (x + 4) + ' 120 a4 4 0 0 0 8 0" stroke="' + c2 + '" stroke-width="1.5" fill="none"/>'); }
-  } else if (style === "tapa") { // polynesian tapa zigzag
-    for (let x = 4; x < 160; x += 16) { b.push('<path d="M' + x + ' 4 l6 8 l6 -8" stroke="' + c2 + '" stroke-width="2" fill="none"/><path d="M' + x + ' 126 l6 -8 l6 8" stroke="' + c2 + '" stroke-width="2" fill="none"/>'); }
-  } else if (style === "kawung") { // javanese kawung
-    for (let x = 8; x < 160; x += 24) { b.push('<ellipse cx="' + x + '" cy="7" rx="6" ry="4" fill="none" stroke="' + c2 + '" stroke-width="1.6"/><ellipse cx="' + (x + 12) + '" cy="7" rx="6" ry="4" fill="none" stroke="' + c1 + '" stroke-width="1.2"/><ellipse cx="' + x + '" cy="123" rx="6" ry="4" fill="none" stroke="' + c2 + '" stroke-width="1.6"/><ellipse cx="' + (x + 12) + '" cy="123" rx="6" ry="4" fill="none" stroke="' + c1 + '" stroke-width="1.2"/>'); }
-  } else if (style === "temple") { // khmer colonnade
-    for (let x = 6; x < 160; x += 18) { b.push('<rect x="' + x + '" y="3" width="6" height="10" fill="' + c2 + '" opacity="0.8"/><rect x="' + x + '" y="117" width="6" height="10" fill="' + c2 + '" opacity="0.8"/>'); }
-  } else if (style === "sumie") { // japanese ink-brush strokes
-    for (let x = 8; x < 160; x += 26) { b.push('<path d="M' + x + ' 8 q4 5 1 12" stroke="' + c2 + '" stroke-width="2.2" fill="none"/><path d="M' + x + ' 118 q4 5 1 12" stroke="' + c2 + '" stroke-width="2.2" fill="none"/>'); }
-    b.push('<circle cx="150" cy="10" r="3.2" fill="' + c1 + '" opacity="0.9"/><circle cx="10" cy="120" r="3.2" fill="' + c1 + '" opacity="0.9"/>');
-  } else if (style === "adinkra") { // akan stamped motifs
-    for (let x = 10; x < 160; x += 28) {
-      b.push('<circle cx="' + x + '" cy="8" r="5" fill="none" stroke="' + c2 + '" stroke-width="1.6"/><circle cx="' + x + '" cy="8" r="1.8" fill="' + c1 + '"/>');
-      b.push('<path d="M' + (x - 5) + ' 121 l5 -6 l5 6 l-5 6 z" fill="none" stroke="' + c2 + '" stroke-width="1.4"/>');
-    }
-  } else if (style === "formline") { // northwest coast formline ovoids
-    for (let x = 8; x < 160; x += 30) {
-      b.push('<ellipse cx="' + x + '" cy="8" rx="10" ry="5" fill="none" stroke="' + c2 + '" stroke-width="1.8"/>');
-      b.push('<ellipse cx="' + (x + 15) + '" cy="122" rx="10" ry="5" fill="none" stroke="' + c2 + '" stroke-width="1.8"/>');
-      b.push('<path d="M' + (x + 24) + ' 8 h20 M' + (x + 9) + ' 122 h20" stroke="' + c1 + '" stroke-width="1.4"/>');
-    }
-  } else { // "engraving": classic double-rule vignette frame
-    b.push('<rect x="2" y="2" width="156" height="126" fill="none" stroke="' + c2 + '" stroke-width="1.4"/>');
-    b.push('<rect x="6" y="6" width="148" height="118" fill="none" stroke="' + c1 + '" stroke-width="0.8" opacity="0.7"/>');
+function eP(d, f, o) { return '<path d="' + d + '" fill="' + f + '"' + (o != null ? ' opacity="' + o + '"' : "") + "/>"; }
+function eS(d, s, w, o) { return '<path d="' + d + '" fill="none" stroke="' + s + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"' + (o != null ? ' opacity="' + o + '"' : "") + "/>"; }
+function eC(x, y, r, f, o) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"' + (o != null ? ' opacity="' + o + '"' : "") + "/>"; }
+function eCs(x, y, r, s, w, o) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="none" stroke="' + s + '" stroke-width="' + w + '"' + (o != null ? ' opacity="' + o + '"' : "") + "/>"; }
+function eE(x, y, rx, ry, f, o) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="' + f + '"' + (o != null ? ' opacity="' + o + '"' : "") + "/>"; }
+function eR(x, y, w, h, f, o) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + f + '"' + (o != null ? ' opacity="' + o + '"' : "") + "/>"; }
+function eStar(x, y, r, n, f, o) {
+  n = n || 5; let d = "";
+  for (let i = 0; i < n * 2; i++) {
+    const a = Math.PI * i / n - Math.PI / 2, rr = i % 2 ? r * 0.42 : r;
+    d += (i ? "L" : "M") + (x + rr * Math.cos(a)).toFixed(1) + " " + (y + rr * Math.sin(a)).toFixed(1);
   }
-  return b.join("");
+  return eP(d + "Z", f, o);
+}
+function eWaves(y, s, w, o) { return eS("M-6 " + y + " q10 -4 20 0 t20 0 t20 0 t20 0 t20 0 t20 0", s, w, o); }
+function eLotus(x, y, s, f) {
+  return eP("M" + x + " " + (y - s * 1.5) + " Q" + (x + s * 0.6) + " " + (y - s * 0.5) + " " + x + " " + y + " Q" + (x - s * 0.6) + " " + (y - s * 0.5) + " " + x + " " + (y - s * 1.5) + "Z"
+    + "M" + x + " " + y + " Q" + (x - s * 1.3) + " " + (y - s * 0.4) + " " + (x - s * 1.5) + " " + (y - s * 1.1) + " Q" + (x - s * 0.5) + " " + (y - s * 0.9) + " " + x + " " + y + "Z"
+    + "M" + x + " " + y + " Q" + (x + s * 1.3) + " " + (y - s * 0.4) + " " + (x + s * 1.5) + " " + (y - s * 1.1) + " Q" + (x + s * 0.5) + " " + (y - s * 0.9) + " " + x + " " + y + "Z", f);
+}
+function ePine(x, y, h, f, o) {
+  const w = h * 0.42;
+  return eP("M" + x + " " + (y - h) + " L" + (x + w * 0.6) + " " + (y - h * 0.62) + " L" + (x + w * 0.3) + " " + (y - h * 0.62) + " L" + (x + w * 0.85) + " " + (y - h * 0.3) + " L" + (x + w * 0.4) + " " + (y - h * 0.3) + " L" + (x + w) + " " + (y - h * 0.06)
+    + " L" + (x + 1.2) + " " + (y - h * 0.06) + " L" + (x + 1.2) + " " + y + " L" + (x - 1.2) + " " + y + " L" + (x - 1.2) + " " + (y - h * 0.06)
+    + " L" + (x - w) + " " + (y - h * 0.06) + " L" + (x - w * 0.4) + " " + (y - h * 0.3) + " L" + (x - w * 0.85) + " " + (y - h * 0.3) + " L" + (x - w * 0.3) + " " + (y - h * 0.62) + " L" + (x - w * 0.6) + " " + (y - h * 0.62) + "Z", f, o);
+}
+function eTree(x, y, h, f, o) {
+  const r = h * 0.28;
+  return eP("M" + (x - 2) + " " + y + " L" + (x - 1.5) + " " + (y - h * 0.55) + " L" + (x + 1.5) + " " + (y - h * 0.55) + " L" + (x + 2) + " " + y + "Z", f, o)
+    + eC(x, y - h + r, r, f, o) + eC(x - r * 0.9, y - h + r * 1.8, r * 0.85, f, o) + eC(x + r * 0.9, y - h + r * 1.8, r * 0.85, f, o);
+}
+function eRice(x, y, h, s, a, lean) {
+  lean = lean || 10;
+  let out = eS("M" + x + " " + y + " Q" + x + " " + (y - h * 0.6) + " " + (x + lean) + " " + (y - h), s, 2);
+  for (let i = 0; i < 6; i++) {
+    const t = 0.55 + i * 0.08, px = x + lean * t * t, py = y - h * t;
+    out += eE(px + 2.4, py + 1, 2.2, 1.2, a) + eE(px - 2, py + 2, 2.2, 1.2, a);
+  }
+  return out;
+}
+function eFoot(x, y, s, f, rot) {
+  return '<g transform="translate(' + x + " " + y + ") rotate(" + (rot || 0) + ") scale(" + s + ')">'
+    + eP("M0 -3 Q3.6 -3 3.4 2 Q3.2 6 1.8 8.6 Q0 10.4 -1.8 8.6 Q-2.8 6 -2.6 2.4 Q-3.2 -3 0 -3Z", f)
+    + eC(-2.4, -4.8, 1.2, f) + eC(-0.4, -5.8, 1.1, f) + eC(1.6, -5.4, 1, f) + eC(3.2, -4, 0.9, f) + "</g>";
+}
+
+// ---- Pattern families -------------------------------------------------
+// pal: [ground, medallion field, ornament] (a card picks one by its id)
+// tile: [size, fn(o, o2)] repeating ground pattern
+// band: [width, fn(o, o2)] border strip, 9 units tall
+// ring: [count, fn(o, o2)] motif repeated around the medallion (drawn at its top)
+const ESTYLE = {
+  songket: { label: "Malay songket and pucuk rebung ornament",
+    pal: [["#2c0e14", "#dcab5c", "#e6bd55"], ["#0d2a1f", "#d4ad66", "#e6bd55"], ["#151a3c", "#d9b06a", "#e6bd55"]],
+    tile: [22, (o) => eC(11, 7, 1.7, o) + eC(11, 15, 1.7, o) + eC(7, 11, 1.7, o) + eC(15, 11, 1.7, o) + eC(11, 11, 1.1, o) + eC(0, 0, 1, o) + eC(22, 22, 1, o) + eC(0, 22, 1, o) + eC(22, 0, 1, o)],
+    band: [12, (o) => eP("M0 9 L6 0 L12 9Z", o) + eP("M3 9 L6 4.5 L9 9Z", "#000", 0.35)],
+    ring: [28, (o) => eP("M147.6 18 L150 10.5 L152.4 18Z", o)] },
+  batik: { label: "Javanese batik kawung and parang ornament",
+    pal: [["#26170c", "#cdb084", "#e2c48f"], ["#111a2c", "#c6ae86", "#d9bd8c"]],
+    tile: [20, (o) => eE(10, 4.5, 2.6, 4.5, "none") + eS("M10 0.5 a2.6 4.5 0 1 0 0.01 0 M10 19.5 a2.6 4.5 0 1 1 0.01 0 M0.5 10 a4.5 2.6 0 1 0 0 0.01 M19.5 10 a4.5 2.6 0 1 1 0 0.01", o, 1) + eC(10, 10, 1, o)],
+    band: [10, (o) => eS("M0 9 Q2 3 5 4.5 Q8 6 10 0", o, 1.6)],
+    ring: [20, (o) => eE(150, 13, 2.2, 3.6, o)] },
+  banig: { label: "Philippine banig mat weave",
+    pal: [["#1c1330", "#e0b47e", "#e47c62"], ["#0e2230", "#dcb487", "#e8a24f"]],
+    tile: [16, (o) => eS("M8 2 L14 8 L8 14 L2 8Z", o, 1) + eC(8, 8, 1.2, o)],
+    band: [10, (o) => eP("M5 0.5 L9.5 4.5 L5 8.5 L0.5 4.5Z", o) + eC(5, 4.5, 1.2, "#000", 0.4)],
+    ring: [22, (o) => eP("M150 10 L153 14 L150 18 L147 14Z", o)] },
+  dongson: { label: "Đông Sơn bronze drum ornament",
+    pal: [["#11201b", "#bf9152", "#86bba7"], ["#1a1a12", "#c49a5c", "#86bba7"]],
+    tile: [24, (o) => eCs(6, 6, 3.4, o, 1) + eC(6, 6, 1, o) + eCs(18, 18, 3.4, o, 1) + eC(18, 18, 1, o) + eS("M9.4 6 L18 14.6 M6 9.4 L14.6 18", o, 0.9)],
+    band: [6, (o) => eS("M0 1 h6 M0 8 h6", o, 1) + eS("M1.5 2 v5 M4.5 2 v5", o, 1)],
+    ring: [16, (o) => eP("M148.8 18 L150 8 L151.2 18Z", o)] },
+  kranok: { label: "Thai and Lao kranok flame-leaf ornament on lacquer",
+    pal: [["#2a0b0b", "#d8ac52", "#ebc45c"], ["#0e1a2c", "#d6aa58", "#ebc45c"]],
+    tile: [22, (o) => eP("M11 3 Q16 9 13 15 Q11 18 8 16 Q12 14 11 10 Q9 13 7 12 Q9 8 11 3Z", o)],
+    band: [12, (o) => eP("M0 9 Q6 -3 12 9Z", o) + eP("M3 9 Q6 3 9 9Z", "#000", 0.35)],
+    ring: [20, (o) => eP("M150 9 Q154 14 151 18 L149 18 Q146 14 150 9Z", o)] },
+  khmer: { label: "Khmer sandstone lotus-bud ornament",
+    pal: [["#231a14", "#cda77d", "#dcbc8c"], ["#1b1c17", "#c7a581", "#dcbc8c"]],
+    tile: [24, (o) => eS("M0 23.5 h24 M12 12 v11.5", o, 0.8) + eP("M6 18 Q6 12 6 9 Q9 12 6 18Z M18 18 Q18 12 18 9 Q21 12 18 18Z", o)],
+    band: [12, (o) => eP("M3 9 L3 5 Q6 -1 9 5 L9 9Z", o)],
+    ring: [18, (o) => eP("M150 9 Q153.5 13 150 18 Q146.5 13 150 9Z", o)] },
+  myanmar: { label: "Burmese kanote foliage ornament on red lacquer",
+    pal: [["#2c0d0a", "#d9a64e", "#e5b552"]],
+    tile: [22, (o) => eS("M4 16 Q8 6 13 10 Q17 13 14 16 Q12 17 12 14", o, 1.2) + eC(18, 5, 1, o)],
+    band: [12, (o) => eS("M0 5 Q3 0 6 5 T12 5", o, 1.6) + eC(6, 7.5, 1, o)],
+    ring: [20, (o) => eP("M150 9 Q154 14 151 18 L149 18 Q146 14 150 9Z", o)] },
+  china: { label: "Chinese cloud-scroll and key-fret ornament",
+    pal: [["#2b0d0d", "#dcae5e", "#d9503c"], ["#101a24", "#d8b273", "#c9493a"]],
+    tile: [26, (o) => eS("M5 16 q0 -6 6 -6 q5 0 5 4 q0 3 -3 3 q-2 0 -2 -2 M16 14 q3 -6 8 -2", o, 1.1)],
+    band: [12, (o) => eS("M0 8 h4 v-6 h6 v4 h-3 v-2", o, 1.4)],
+    ring: [18, (o) => eS("M147 16 q0 -5 4 -5 q3 0 3 3 q0 2 -2 2", o, 1.4)] },
+  japan: { label: "Japanese seigaiha wave ornament",
+    pal: [["#0f1a2e", "#e7d6ad", "#d0603f"], ["#1a1414", "#e3d2a8", "#c9573c"]],
+    tile: [20, (o) => eS("M0 12 a10 10 0 0 1 20 0 M4 12 a6 6 0 0 1 12 0 M8 12 a2 2 0 0 1 4 0 M-10 22 a10 10 0 0 1 20 0 M10 22 a10 10 0 0 1 20 0", o, 0.9)],
+    band: [12, (o) => eS("M0 9 a6 6 0 0 1 12 0 M3 9 a3 3 0 0 1 6 0", o, 1.2)],
+    ring: [24, (o) => eC(150, 14, 1.8, o)] },
+  india: { label: "Indian lotus and buta (paisley) ornament",
+    pal: [["#2a0e1a", "#e0aa5c", "#e3b54f"], ["#121a33", "#ddae66", "#e3b54f"]],
+    tile: [22, (o) => eP("M11 18 Q4 16 6 9 Q8 3 14 4 Q10 6 11 9 Q15 12 11 18Z", o)],
+    band: [10, (o) => eP("M0 9 Q5 -2 10 9Z", o) + eC(5, 6.5, 1, "#000", 0.4)],
+    ring: [20, (o) => eP("M150 9 Q153.5 13 150 18 Q146.5 13 150 9Z", o)] },
+  srilanka: { label: "Sri Lankan Kandyan lotus and vine ornament",
+    pal: [["#16210f", "#dcae62", "#e0b84e"]],
+    tile: [22, (o) => eS("M2 18 Q7 8 12 12 Q16 15 20 6", o, 1) + eE(12, 12, 1.4, 2.4, o)],
+    band: [10, (o) => eP("M0 9 Q5 -2 10 9Z", o)],
+    ring: [20, (o) => eP("M150 9 Q153.5 13 150 18 Q146.5 13 150 9Z", o)] },
+  himalaya: { label: "Himalayan cloud and stepped-border ornament",
+    pal: [["#2a1214", "#dca65e", "#46aaa2"]],
+    tile: [26, (o) => eS("M4 16 q4 -7 9 -3 q4 -5 8 0 q3 1 1 4", o, 1)],
+    band: [12, (o) => eS("M0 2 h3 v5 h6 v-5 h3", o, 1.5)],
+    ring: [16, (o) => eP("M146 18 L150 10 L154 18Z", o)] },
+  islamic: { label: "Persian and Arab eight-pointed star geometry",
+    pal: [["#0c1a2e", "#dcc48e", "#45a6ba"], ["#1a1024", "#d8bf8c", "#d9b04c"]],
+    tile: [24, (o) => eS("M8 8 h8 v8 h-8Z M12 6.3 L17.7 12 L12 17.7 L6.3 12Z", o, 0.9) + eS("M0 0 L6.3 6.3 M24 0 L17.7 6.3 M0 24 L6.3 17.7 M24 24 L17.7 17.7", o, 0.6)],
+    band: [12, (o) => eCs(6, 4.5, 3.6, o, 1.2) + eC(6, 4.5, 1, o)],
+    ring: [16, (o) => eStar(150, 14, 3.6, 8, o)] },
+  kilim: { label: "Kurdish and Anatolian kilim ornament",
+    pal: [["#2a0f0f", "#dba061", "#cc4a33"]],
+    tile: [22, (o) => eS("M11 4 L17 11 L11 18 L5 11Z", o, 1.1) + eS("M11 4 v-3 M11 18 v3 M5 11 h-3 M17 11 h3", o, 1)],
+    band: [14, (o) => eS("M7 8 V4 Q7 1 4 1 Q2 1 2 3 M7 4 Q7 1 10 1 Q12 1 12 3", o, 1.4)],
+    ring: [18, (o) => eP("M147 18 L150 10 L153 18Z", o)] },
+  anatolia: { label: "Ancient Anatolian rosette and guilloche ornament",
+    pal: [["#1f1a14", "#cda679", "#c99a45"]],
+    tile: [24, (o) => { let s = ""; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; s += eE((12 + 3.6 * Math.cos(a)).toFixed(1), (12 + 3.6 * Math.sin(a)).toFixed(1), 1.4, 1.4, o); } return s + eC(12, 12, 1.4, o); }],
+    band: [16, (o) => eS("M0 4.5 Q4 0 8 4.5 T16 4.5 M0 4.5 Q4 9 8 4.5 T16 4.5", o, 1.2)],
+    ring: [20, (o) => eC(150, 14, 2, o)] },
+  mongol: { label: "Mongolian khee meander ornament",
+    pal: [["#0f1e34", "#d9bb7e", "#cfa84e"]],
+    tile: [24, (o) => eS("M6 18 v-8 h6 v4 h-3 M18 6 v8 h-6 v-4 h3", o, 1)],
+    band: [12, (o) => eS("M0 8 v-6 h8 v5 h-4 v-2 M8 8 h4", o, 1.4)],
+    ring: [24, (o) => eR(148.8, 10.5, 2.4, 6, o)] },
+  egypt: { label: "Ancient Egyptian lotus frieze and star ceiling",
+    pal: [["#0e1a33", "#dbbd7e", "#dcab3e"]],
+    tile: [24, (o) => eStar(12, 12, 4.5, 5, o)],
+    band: [14, (o) => eP("M3 9 L3 6 Q0 2 3 0.5 Q4 3 3 6Z M3 6 Q6 2 3 0.5 M10 9 Q7 4 10 1 Q13 4 10 9Z", o)],
+    ring: [24, (o) => eR(149, 10, 2, 7.5, o)] },
+  tibeb: { label: "Ethiopian tibeb woven border",
+    pal: [["#191a12", "#ebe0c6", "#cfa63c"]],
+    tile: [20, (o, o2) => eS("M0 10 h20", o, 0.8) + eP("M10 6.5 L13.5 10 L10 13.5 L6.5 10Z", o2 || o)],
+    band: [10, (o, o2) => eP("M5 0.5 L9.5 4.5 L5 8.5 L0.5 4.5Z", o) + eP("M5 2.5 L7.5 4.5 L5 6.5 L2.5 4.5Z", o2 || "#000")],
+    ring: [20, (o) => eP("M150 10 L153 14 L150 18 L147 14Z", o)], o2: "#2f8a5a" },
+  greek: { label: "Greek black-figure pottery with meander border",
+    ink: "#140b07",
+    pal: [["#1a0f0a", "#cf7b43", "#de9455"]],
+    tile: [26, (o) => eS("M13 20 v-6 M13 14 q-5 -2 -6 -8 M13 14 q5 -2 6 -8 M13 14 v-9", o, 1)],
+    band: [12, (o) => eS("M0 8.5 h10 v-7 h-7 v4 h4", o, 1.3)],
+    ring: [26, (o) => eE(150, 14, 1.8, 3, o)] },
+  norse: { label: "Norse runestone interlace",
+    pal: [["#0f1a22", "#bcc7c8", "#a9bccb"], ["#151513", "#c2c3b8", "#c9a24a"]],
+    tile: [26, (o) => eS("M3 13 C8 3 18 23 23 13 M3 13 C8 23 18 3 23 13", o, 1)],
+    band: [16, (o) => eS("M0 4.5 C4 -1 12 10 16 4.5 M0 4.5 C4 10 12 -1 16 4.5", o, 1.4)],
+    ring: [22, (o) => eC(150, 14, 1.6, o)] },
+  insular: { label: "British and Irish insular spiral and knot ornament",
+    pal: [["#0e1f17", "#cebd8f", "#62a06a"], ["#14161e", "#cbbb93", "#8fa8c4"]],
+    tile: [24, (o) => eS("M12 12 m-5 0 a5 5 0 1 1 5 5 a3 3 0 1 1 -3 -3 a1.2 1.2 0 1 1 1.2 1.2", o, 1)],
+    band: [12, (o) => eCs(3, 4.5, 3.6, o, 1.1) + eCs(9, 4.5, 3.6, o, 1.1)],
+    ring: [20, (o) => eS("M148 15 a2.4 2.4 0 1 1 2.4 2.4 a1.2 1.2 0 1 1 -1.2 -1.2", o, 1.2)] },
+  slavic: { label: "Slavic and Baltic cross-stitch embroidery",
+    pal: [["#1e0f0e", "#ecdec4", "#cc3d30"]],
+    tile: [24, (o) => eR(11, 6, 2, 12, o) + eR(6, 11, 12, 2, o) + eR(8, 8, 8, 8, "none") + eS("M7.5 7.5 L16.5 16.5 M16.5 7.5 L7.5 16.5", o, 2)],
+    band: [12, (o) => eS("M0 8 L3 2 L6 8 L9 2 L12 8", o, 1.6) + eR(5, 4, 2, 2, o)],
+    ring: [24, (o) => eR(148.6, 11, 2.8, 2.8, o)] },
+  woodcut: { label: "Late-medieval European woodcut with Gothic arcade",
+    pal: [["#17130e", "#dccba5", "#b6904c"]],
+    tile: [8, (o) => eS("M0 8 L8 0", o, 0.5)],
+    band: [12, (o) => eS("M1 9 V5 Q1 1 6 0.5 Q11 1 11 5 V9", o, 1.2)],
+    ring: [20, (o) => eC(150, 12, 1.1, o) + eC(148.5, 14.5, 1.1, o) + eC(151.5, 14.5, 1.1, o)] },
+  papercut: { label: "Central European Jewish papercut lace",
+    pal: [["#141821", "#e7ddc9", "#a8895a"]],
+    tile: [22, (o) => { let s = ""; for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; s += eE((11 + 3 * Math.cos(a)).toFixed(1), (11 + 3 * Math.sin(a)).toFixed(1), 1.6, 1.6, "none"); s += eCs((11 + 3 * Math.cos(a)).toFixed(1), (11 + 3 * Math.sin(a)).toFixed(1), 1.6, o, 0.8); } return s; }],
+    band: [10, (o) => eS("M0 2 Q5 10 10 2", o, 1.2) + eC(5, 2.5, 1.1, o)],
+    ring: [24, (o) => eC(150, 14, 1.6, o)] },
+  kente: { label: "Akan and Ewe kente strip-weave",
+    pal: [["#1a140a", "#e3b440", "#3a8a45"]], o2: "#bf3a2e",
+    tile: [24, (o, o2) => eR(0, 0, 6, 6, o) + eR(12, 12, 6, 6, o2) + eS("M0 9 h24 M0 21 h24", o, 0.8)],
+    band: [12, (o, o2) => eR(0, 0, 4, 9, o) + eR(4, 0, 4, 9, o2) + eR(8, 3, 4, 3, o)],
+    ring: [24, (o) => eR(148.4, 11, 3.2, 3.2, o)] },
+  adire: { label: "Yoruba adire indigo resist-dye",
+    pal: [["#0c1630", "#c9d4e6", "#7f9dd1"]],
+    tile: [22, (o) => eCs(11, 11, 5, o, 1) + eCs(11, 11, 2.4, o, 1) + eS("M0 0 l4 4 M22 0 l-4 4 M0 22 l4 -4 M22 22 l-4 -4", o, 0.9)],
+    band: [10, (o) => eC(2.5, 4.5, 1.6, o) + eS("M6 1 v7 M8.5 1 v7", o, 1)],
+    ring: [22, (o) => eC(150, 14, 1.8, o)] },
+  bogolan: { label: "Malian bògòlanfini mud-cloth",
+    pal: [["#2a1a10", "#dbc49e", "#ece0c3"]],
+    tile: [22, (o) => eS("M3 6 h6 M6 3 v6 M13 14 l3 3 l3 -3 l3 3", o, 1.1) + eC(16, 6, 1.1, o) + eC(5, 17, 1.1, o)],
+    band: [10, (o) => eS("M0 7 L2.5 2 L5 7 L7.5 2 L10 7", o, 1.3) + eC(5, 8.3, 0.8, o)],
+    ring: [22, (o) => eC(150, 14, 1.6, o)] },
+  kuba: { label: "Kuba raffia cloth geometry (Congo basin)",
+    pal: [["#1f140c", "#cca46e", "#cc8d4c"]],
+    tile: [20, (o) => eS("M2 18 L10 10 L2 2 M10 18 L18 10 L10 2", o, 1.1)],
+    band: [12, (o) => eS("M0 2 L6 7 L12 2 M0 7 L3 4.5", o, 1.4)],
+    ring: [20, (o) => eP("M150 10 L153 14 L150 18 L147 14Z", o)] },
+  ndebele: { label: "Southern African beadwork and Ndebele geometry",
+    pal: [["#161616", "#f0e6d0", "#e2a43c"]], o2: "#3474b3",
+    tile: [24, (o, o2) => eP("M4 20 L12 4 L20 20Z", "none") + eS("M4 20 L12 4 L20 20Z", o, 1.1) + eP("M9 20 L12 14 L15 20Z", o2)],
+    band: [12, (o, o2) => eR(0, 0, 6, 9, o) + eR(6, 0, 6, 9, o2) + eS("M0 0 h12 M0 9 h12", "#000", 1.4)],
+    ring: [22, (o) => eP("M147 18 L150 11 L153 18Z", o)] },
+  san: { label: "San ostrich-eggshell beadwork",
+    pal: [["#2a1a0e", "#dcaa6c", "#efe3c8"]],
+    tile: [16, (o) => eC(4, 8, 1.2, o) + eC(8, 8, 1.2, o) + eC(12, 8, 1.2, o)],
+    band: [6, (o) => eC(3, 4.5, 1.6, o)],
+    ring: [30, (o) => eC(150, 14, 1.4, o)] },
+  swahili: { label: "Swahili coast carved-door ornament",
+    pal: [["#0f2229", "#dbbb8c", "#cfa64e"]],
+    tile: [24, (o) => eP("M12 6 Q15 10 12 14 Q9 10 12 6Z", o) + eS("M6 18 Q12 14 18 18", o, 1)],
+    band: [12, (o) => eE(3, 4.5, 3, 2.6, "none") + eS("M0 4.5 a3 2.6 0 1 0 6 0 a3 2.6 0 1 0 -6 0 M6 4.5 a3 2.6 0 1 0 6 0 a3 2.6 0 1 0 -6 0", o, 1.1)],
+    ring: [18, (o) => eP("M150 9 Q153.5 13 150 18 Q146.5 13 150 9Z", o)] },
+  beads: { label: "East African beadwork",
+    pal: [["#1a0f0a", "#dc945e", "#e3b43c"]], o2: "#3474b3",
+    tile: [18, (o, o2) => eC(5, 9, 1.8, o) + eC(9, 9, 1.8, o2) + eC(13, 9, 1.8, o)],
+    band: [12, (o, o2) => eC(3, 4.5, 2.4, o) + eC(9, 4.5, 2.4, o2)],
+    ring: [28, (o) => eC(150, 14, 1.8, o)] },
+  lamba: { label: "Malagasy lamba weave",
+    pal: [["#1d1510", "#d2ad8e", "#bb6a3a"]],
+    tile: [12, (o) => eS("M3 0 v12 M8 0 v12", o, 1)],
+    band: [10, (o) => eS("M0 4.5 L5 0.5 L10 4.5 L5 8.5Z", o, 1.1)],
+    ring: [22, (o) => eR(149, 10.5, 2, 6, o)] },
+  maori: { label: "Māori koru scrolls in kōkōwai red, black and white",
+    pal: [["#141010", "#e9ddc9", "#ad3620"]],
+    tile: [26, (o) => eS("M5 21 Q5 9 14 9 Q20 9 20 14 Q20 18 16 18 Q13 18 13 15 Q13 13 15 13", o, 1.3)],
+    band: [14, (o) => eS("M0 8 Q0 1 7 1 Q11 1 11 4.5 Q11 7 8.5 7 Q6.5 7 6.5 5", o, 1.4)],
+    ring: [20, (o) => eC(150, 14, 1.6, o)] },
+  rekohu: { label: "Plain Rēkohu coast palette (no borrowed patterns)",
+    pal: [["#111a1d", "#c9c3b0", "#9fb5b8"]],
+    tile: [20, (o) => eS("M0 14 q5 -3 10 0 t10 0", o, 0.8)],
+    band: [10, (o) => eS("M0 4.5 h10", o, 1.2)],
+    ring: [0] },
+  tapa: { label: "Polynesian tapa (kapa, masi, ngatu) bark-cloth",
+    pal: [["#1f130b", "#dcc19a", "#bf7b4c"]],
+    tile: [20, (o) => eS("M0 0 h20 v20 h-20Z", o, 0.6) + eP("M10 3 L17 10 L10 17 L3 10Z", "none") + eS("M3 3 L17 17 M17 3 L3 17", o, 0.6) + eP("M10 6 L14 10 L10 14 L6 10Z", o)],
+    band: [10, (o) => eP("M0 9 L5 0 L10 9Z", o)],
+    ring: [24, (o) => eP("M147.5 17 L150 11 L152.5 17Z", o)] },
+  melanesia: { label: "Melanesian bilum and pandanus-mat weave",
+    pal: [["#14140c", "#d2bd8e", "#c4553c"]],
+    tile: [16, (o) => eS("M0 6 L4 2 L8 6 L12 2 L16 6 M0 14 L4 10 L8 14 L12 10 L16 14", o, 1)],
+    band: [8, (o) => eS("M0 7 L4 2 L8 7", o, 1.6)],
+    ring: [24, (o) => eC(150, 14, 1.6, o)] },
+  micronesia: { label: "Micronesian basalt-wall and woven-belt ornament",
+    pal: [["#0e1b1f", "#bcb6a4", "#d4a85e"]],
+    tile: [24, (o) => eS("M0 6 h24 M0 12 h24 M4 18 h20", o, 1.6)],
+    band: [10, (o) => eP("M5 0.5 L9.5 4.5 L5 8.5 L0.5 4.5Z", o)],
+    ring: [20, (o) => eR(147, 12.5, 6, 3, o)] },
+  australia: { label: "Plain ochre earth palette (no borrowed Aboriginal designs)",
+    pal: [["#1f0f08", "#d78c4c", "#e9dabb"]],
+    tile: [26, (o) => eS("M0 22 q13 -3 26 0", o, 0.8)],
+    band: [10, (o) => eS("M0 4.5 h10", o, 1.4)],
+    ring: [0] },
+  torres: { label: "Plain sea-and-reef palette (no borrowed Torres Strait designs)",
+    pal: [["#0b1b26", "#cdb88e", "#e9dabb"]],
+    tile: [20, (o) => eS("M0 14 q5 -3 10 0 t10 0", o, 0.8)],
+    band: [10, (o) => eS("M0 4.5 h10", o, 1.4)],
+    ring: [0] },
+  nwcoast: { label: "Cedar and sea palette for the Pacific Northwest (no crest designs)",
+    pal: [["#0f1a1c", "#cdac86", "#bb5a40"]],
+    tile: [14, (o) => eS("M0 3 Q7 5 14 3 M0 9 Q7 7 14 9", o, 0.7)],
+    band: [14, (o) => eS("M0 7 Q3.5 1 7 7 T14 7", o, 1.4)],
+    ring: [0] },
+  arctic: { label: "Inuit parka-trim geometry",
+    pal: [["#0c1826", "#e1e8ec", "#7aa2bd"]],
+    tile: [18, (o) => eP("M9 4 L13 9 L9 14 L5 9Z", o)],
+    band: [12, (o) => eR(0, 1, 6, 7, o) + eR(6, 1, 6, 7, "#000", 0.25)],
+    ring: [24, (o) => eR(148.6, 11, 2.8, 5, o)] },
+  woodland: { label: "Birchbark and wampum-bead palette of the Eastern Woodlands",
+    pal: [["#120f1a", "#e7e0d1", "#8a68b0"]],
+    tile: [18, (o) => eS("M3 5 h5 M11 12 h4 M2 15 h3", o, 1.2)],
+    band: [10, (o) => eE(2.5, 4.5, 2.2, 3, o) + eE(7.5, 4.5, 2.2, 3, "#e7e0d1")],
+    ring: [26, (o) => eE(150, 14, 1.4, 2.4, o)] },
+  plains: { label: "Plains quillwork stripes",
+    pal: [["#1a120c", "#dcc49e", "#c04a33"]],
+    tile: [20, (o) => eP("M10 6 L14 14 L6 14Z", o)],
+    band: [12, (o) => eR(0, 1, 12, 2, o) + eR(0, 6, 12, 2, o) + eR(4, 1, 4, 7, o)],
+    ring: [22, (o) => eR(149, 10, 2, 8, o)] },
+  pueblo: { label: "Pueblo pottery stepped-terrace bands",
+    pal: [["#1e130c", "#e5d1aa", "#c66e3c"]],
+    tile: [24, (o) => eS("M2 20 h6 v-5 h5 v-5 h5 v-5 h4", o, 1)],
+    band: [16, (o) => eS("M0 8 h3 v-3 h3 v-3 h4 v3 h3 v3 h3", o, 1.4)],
+    ring: [16, (o) => eS("M146 18 v-3 h3 v-3 h2 v3 h3 v3", o, 1.2)] },
+  mississippian: { label: "Mississippian shell-gorget circles",
+    pal: [["#17120c", "#cfae86", "#bf9140"]],
+    tile: [24, (o) => eCs(12, 12, 6, o, 0.9) + eCs(12, 12, 3, o, 0.9)],
+    band: [12, (o) => eCs(6, 4.5, 3.5, o, 1.2)],
+    ring: [20, (o) => eC(150, 14, 1.8, o)] },
+  meso: { label: "Mesoamerican xicalcoliuhqui step-fret",
+    pal: [["#140f0a", "#dc9e5e", "#45a68e"], ["#1a0c0c", "#d9a465", "#c4473a"]],
+    tile: [24, (o) => eS("M2 22 v-8 h8 v-8 h8 M10 14 v4 h-4", o, 1.1)],
+    band: [14, (o) => eS("M0 8 v-6 h7 v4 h-3 M7 8 h7", o, 1.5)],
+    ring: [18, (o) => eR(148.4, 11, 3.2, 3.2, o)] },
+  andean: { label: "Andean tocapu textile squares",
+    pal: [["#1a0f14", "#dcac6e", "#c8423a"]], o2: "#e3b440",
+    tile: [24, (o, o2) => eS("M2 2 h9 v9 h-9Z", o, 1) + eS("M2 2 L11 11", o, 1) + eS("M13 13 h9 v9 h-9Z", o2 || o, 1) + eR(16, 16, 3, 3, o2 || o)],
+    band: [12, (o, o2) => eR(1, 0.5, 4.5, 8, o) + eR(6.5, 0.5, 4.5, 8, o2) + eS("M1 0.5 L5.5 8.5", "#000", 0.8)],
+    ring: [20, (o) => eR(148.4, 11, 3.2, 3.2, o)] },
+  muisca: { label: "Muisca goldwork spirals",
+    pal: [["#0f1712", "#e5b746", "#e5b746"]],
+    tile: [24, (o) => eS("M12 12 m-4 0 a4 4 0 1 1 4 4 a2 2 0 1 1 -2 -2", o, 1)],
+    band: [10, (o) => eS("M0 7 L5 2 L10 7", o, 1.5)],
+    ring: [22, (o) => eC(150, 14, 1.8, o)] },
+  amazon: { label: "Marajoara pottery meanders (Amazon mouth)",
+    pal: [["#1c120c", "#dcb88f", "#ad472d"]],
+    tile: [24, (o) => eS("M4 20 v-16 h16 v12 h-8 v-4 h4", o, 1.1)],
+    band: [12, (o) => eS("M0 8 h4 v-6 h6 v4 h-2", o, 1.4)],
+    ring: [20, (o) => eR(148.6, 11, 2.8, 2.8, o)] },
+  patagonia: { label: "Tehuelche painted-cape (quillango) geometry",
+    pal: [["#1a120e", "#cc955e", "#bf4532"]], o2: "#ecdcbc",
+    tile: [22, (o, o2) => eS("M11 4 v14 M4 11 h14", o, 1.2) + eR(9.5, 9.5, 3, 3, o2 || o)],
+    band: [12, (o, o2) => eS("M1 1 h10 v7 h-10Z", o, 1.2) + eR(4, 3, 4, 3, o2)],
+    ring: [20, (o) => eR(148.6, 11, 2.8, 5, o)] }
+};
+
+// ---- Subject glyphs ---------------------------------------------------
+// Each draws in a 100x100 box centred on 50,50 and stays inside a
+// circle of radius ~48. k.i = ink silhouette, k.a = ornament accent,
+// k.l = pale highlight, k.f = medallion field (for cut-outs).
+const EG = {}, EA = {};
+function eG(key, alt, fn) { EG[key] = fn; EA[key] = alt; }
+const eGround = (k, y) => eP("M0 " + y + " Q50 " + (y - 6) + " 100 " + y + " V100 H0Z", k.i, 0.32);
+const eCroc = (k, crown) =>
+  eWaves(82, k.a, 1.6, 0.8) + eWaves(91, k.a, 1.4, 0.5)
+  + eP("M2 70 Q10 56 30 56 L58 54 Q70 52 80 54 L96 58 L97 64 L84 65 L84 67 L95 69 L93 74 Q78 76 64 74 Q46 79 28 77 Q10 79 2 70Z", k.i)
+  + eP("M4 70 Q-4 62 4 54 Q4 64 12 68Z", k.i)
+  + eP("M20 57 l3 -6 l3 6 M32 56 l3 -6 l3 6 M44 55 l3 -6 l3 6 M56 54 l3 -6 l3 6", k.a)
+  + eP("M28 76 l-4 9 l7 0 l3 -8Z M62 74 l-2 9 l7 0 l1 -9Z", k.i)
+  + eC(78, 56, 2.2, k.a) + eS("M84 64 h10", k.a, 1)
+  + (crown ? eP("M70 50 L71 38 L75 44 L78 35 L81 44 L85 38 L86 50Z", k.a) : "");
+const eNaga = (k) =>
+  eWaves(80, k.a, 1.6, 0.8) + eWaves(90, k.a, 1.4, 0.5)
+  + eS("M10 92 Q16 64 38 74 Q58 84 62 62 Q64 46 52 38", k.i, 11)
+  + eP("M44 44 Q42 24 62 22 L86 28 Q80 34 74 34 L84 40 Q70 46 52 46Z", k.i)
+  + eS("M58 24 Q54 12 60 4", k.i, 3.4) + eS("M66 23 Q70 12 78 9", k.i, 2.8)
+  + eP("M46 42 Q34 36 38 22 Q42 30 48 30 Q44 20 50 12 Q52 22 58 24Z", k.i)
+  + eC(68, 30, 2, k.a) + eS("M86 30 q6 -2 9 -6 M86 31 q6 2 9 6", k.a, 1.2)
+  + eLotus(26, 92, 6, k.a) + eLotus(84, 94, 5, k.a);
+const eBird = (k, crown, prey) =>
+  eP("M50 44 Q34 26 6 30 Q20 36 22 40 Q12 40 8 46 Q24 46 30 50 Q22 54 20 58 Q36 56 46 58Z", k.i)
+  + eP("M50 44 Q66 26 94 30 Q80 36 78 40 Q88 40 92 46 Q76 46 70 50 Q78 54 80 58 Q64 56 54 58Z", k.i)
+  + eE(50, 56, 8, 14, k.i)
+  + eP("M44 68 L50 90 L56 68Z M50 70 L40 88 L46 72Z M50 70 L60 88 L54 72Z", k.i)
+  + eC(50, 36, 7, k.i) + eP("M54 36 L64 39 L55 42Z", k.a) + eC(52, 34, 1.4, k.a)
+  + (crown ? eP("M44 31 L45 20 L48 26 L50 16 L52 26 L55 20 L56 31Z", k.a) : eP("M47 30 Q46 22 52 20 Q50 25 53 29Z", k.i))
+  + (prey ? eS("M28 82 Q40 72 50 80 Q60 88 72 78", k.i, 4) + eC(73, 77, 2.6, k.i) : "");
+
+// ---- Malaysia & the Malay world ----
+eG("naga", "a horned naga coiled in a lotus lake", (k) => eNaga(k));
+eG("kelembai", "a towering giantess calling over stone figures", (k) =>
+  eGround(k, 86) + eC(40, 24, 8, k.i) + eP("M33 22 Q30 40 26 52 L34 46 Z", k.i)
+  + eP("M34 32 Q26 58 22 86 L58 86 Q54 58 46 32Z", k.i)
+  + eS("M44 40 Q58 40 70 32", k.i, 5)
+  + eS("M50 20 q5 4 0 8 M55 16 q8 8 0 16", k.a, 1.6)
+  + eP("M66 86 Q66 76 71 76 Q76 76 76 86Z M78 86 Q79 72 84 72 Q89 72 89 86Z M90 86 Q90 79 93 79 Q96 79 96 86Z", k.i, 0.7)
+  + eS("M68 80 h5 M80 78 h6", k.a, 1));
+eG("ledang", "Gunung Ledang wrapped in bands of mist", (k) =>
+  eP("M0 92 L38 30 L48 40 L58 28 L100 92Z", k.i)
+  + eS("M4 58 Q30 52 56 58 Q76 62 96 56 M14 72 Q40 66 66 72 Q82 76 98 70", k.f, 5)
+  + eS("M18 40 q4 -6 10 -2 q3 -4 7 0", k.a, 1.6)
+  + eP("M58 28 L56 22 L60 22Z", k.a));
+eG("wells", "seven wells in a ring at the foot of Gunung Ledang", (k) => {
+  let s = eP("M10 66 L44 26 L54 36 L62 28 L92 66Z", k.i, 0.45);
+  const pts = [[28, 72], [40, 68], [52, 66], [64, 68], [76, 72], [40, 82], [62, 82]];
+  pts.forEach((p) => { s += eE(p[0], p[1], 6, 3, k.i) + '<ellipse cx="' + p[0] + '" cy="' + (p[1] - 0.6) + '" rx="4" ry="1.6" fill="' + k.a + '"/>'; });
+  return s; });
+eG("fangking", "a king in a royal headcloth bearing two fangs", (k) =>
+  eC(50, 54, 20, k.i)
+  + eP("M27 46 Q28 24 50 22 Q72 24 73 46Z", k.i) + eP("M57 24 L71 6 L67 28Z", k.i)
+  + eS("M29 42 Q50 36 71 42", k.a, 2)
+  + eP("M42 60 l3 10 l3 -10Z M52 60 l3 10 l3 -10Z", k.a)
+  + eS("M38 51 h7 M55 51 h7", k.a, 2)
+  + eRice(14, 92, 26, k.i, k.i, -6) + eRice(86, 92, 26, k.i, k.i, 6));
+eG("crocodile", "a river crocodile among the reeds", (k) => eCroc(k, false));
+eG("crocprince", "a crowned crocodile in the river", (k) => eCroc(k, true));
+eG("bunian", "two robed figures fading between rainforest trunks", (k) =>
+  eP("M8 96 L12 10 L18 10 L20 96Z M80 96 L84 6 L90 6 L94 96Z", k.i, 0.8)
+  + eP("M6 96 Q12 84 14 74 L16 96Z M18 96 Q18 84 22 76 L20 96Z M78 96 Q84 84 86 74 L88 96Z", k.i, 0.8)
+  + eC(42, 34, 5, k.i) + eP("M36 40 Q34 64 30 90 L54 90 Q50 64 48 40Z", k.i)
+  + eC(62, 38, 5, k.i, 0.45) + eP("M56 44 Q54 66 50 90 L74 90 Q70 66 68 44Z", k.i, 0.45)
+  + eC(30, 22, 1.4, k.a) + eC(70, 18, 1.4, k.a) + eC(58, 26, 1.2, k.a) + eC(24, 52, 1.2, k.a));
+eG("wedding", "lanterns hung between forest trees for a hidden wedding", (k) =>
+  eP("M6 96 L10 8 L16 8 L18 96Z M82 96 L86 8 L92 8 L94 96Z", k.i, 0.85)
+  + eS("M16 30 Q50 44 86 28", k.i, 1.2)
+  + eE(30, 40, 3.4, 4.6, k.a) + eE(50, 44, 3.4, 4.6, k.a) + eE(70, 39, 3.4, 4.6, k.a)
+  + eC(42, 62, 4.5, k.i) + eP("M37 67 Q35 80 32 92 L52 92 Q49 80 47 67Z", k.i)
+  + eC(58, 62, 4.5, k.i) + eP("M53 67 Q51 80 48 92 L68 92 Q65 80 63 67Z", k.i));
+eG("padi", "ripe rice stalks with a small glowing field spirit", (k) =>
+  eS("M0 84 Q50 74 100 84 M0 94 Q50 86 100 94", k.i, 2.4, 0.6)
+  + eRice(24, 84, 46, k.i, k.i, 10) + eRice(38, 82, 54, k.i, k.i, 12) + eRice(62, 82, 50, k.i, k.i, -12) + eRice(76, 84, 42, k.i, k.i, -10)
+  + eC(50, 40, 9, k.a, 0.3) + eC(50, 40, 4.5, k.a));
+eG("ricesheaf", "a bound rice sheaf above terraced paddies", (k) =>
+  eS("M0 86 Q50 76 100 86 M0 95 Q50 88 100 95", k.i, 2.4, 0.6)
+  + eRice(50, 80, 56, k.i, k.i, 0) + eRice(46, 80, 52, k.i, k.i, -16) + eRice(54, 80, 52, k.i, k.i, 16) + eRice(42, 80, 44, k.i, k.i, -24) + eRice(58, 80, 44, k.i, k.i, 24)
+  + eR(42, 62, 16, 4, k.a));
+eG("deepwater", "eyes glinting in a dark river pool", (k) =>
+  eP("M14 22 Q20 50 8 96 L20 96 Q30 60 22 22Z M84 18 Q78 56 90 96 L80 96 Q70 60 78 18Z", k.i, 0.6)
+  + eE(50, 70, 40, 18, k.i)
+  + eS("M18 66 Q50 58 82 66", k.a, 1.4, 0.7) + eS("M26 74 Q50 68 74 74", k.a, 1.2, 0.5)
+  + eE(42, 70, 2.6, 1.6, k.a) + eE(58, 70, 2.6, 1.6, k.a)
+  + eS("M50 52 q-6 -10 0 -18 q6 -8 0 -16", k.i, 2, 0.6));
+eG("greatbird", "a great crested bird with wings spread", (k) => eBird(k, false, false));
+eG("garuda", "a crowned garuda grasping a serpent", (k) => eBird(k, true, true));
+eG("duskglow", "a low sun with long rays behind kampung coconut palms", (k) =>
+  eC(50, 72, 20, k.a) + eS("M50 44 v-14 M30 52 l-10 -10 M70 52 l10 -10 M24 66 h-14 M76 66 h14", k.a, 2.4)
+  + eR(0, 72, 100, 30, k.i)
+  + eS("M18 72 Q16 52 24 34", k.i, 2.4) + eP("M24 34 q-12 -2 -16 6 q8 -6 16 -6 q-6 -8 -16 -6 q10 0 16 6 q4 -10 14 -10 q-10 4 -14 10 q10 -4 16 2 q-10 -4 -16 -2Z", k.i)
+  + eS("M82 72 Q84 56 78 42", k.i, 2.2) + eP("M78 42 q10 -4 16 2 q-8 -2 -16 -2 q4 -8 14 -10 q-8 4 -14 10 q-6 -10 -16 -8 q10 0 16 8Z", k.i));
+eG("stoneship", "a sailing ship frozen into rock", (k) =>
+  eP("M6 96 Q14 74 34 72 L70 70 Q88 72 96 96Z", k.i, 0.75)
+  + eP("M18 66 L82 66 L72 76 L28 76Z", k.i)
+  + eS("M50 66 V16 M30 66 V30", k.i, 2.2)
+  + eP("M52 20 Q74 34 52 58Z M32 32 Q46 42 32 58Z", k.i)
+  + eS("M24 82 l8 6 l6 -4 M60 80 l6 8 l10 -2", k.a, 1.4));
+eG("weepingstone", "a boulder with tears running into a pool", (k) =>
+  eE(50, 88, 40, 7, k.i, 0.45)
+  + eP("M12 86 Q14 50 40 42 Q66 34 82 54 Q92 70 88 86Z", k.i)
+  + eS("M40 52 Q46 60 42 70", k.a, 1.4)
+  + eP("M44 70 q-3 5 0 7 q3 -2 0 -7Z M56 64 q-3 5 0 7 q3 -2 0 -7Z M50 78 q-3 5 0 7 q3 -2 0 -7Z", k.a));
+eG("whisper", "a small oil lamp and a curl of smoke", (k) =>
+  eP("M38 90 Q36 66 46 60 L46 52 L54 52 L54 60 Q64 66 62 90Z", k.i)
+  + eR(46, 48, 8, 4, k.i) + eP("M50 46 Q44 36 50 26 Q56 36 50 46Z", k.a)
+  + eS("M54 24 Q64 18 58 10 Q52 4 62 -2", k.i, 1.6, 0.5)
+  + eS("M30 92 h40", k.i, 2.4, 0.6));
+eG("whiteblood", "a white drop above scattered rice and seven stars", (k) =>
+  eP("M50 22 Q66 46 66 58 Q66 72 50 72 Q34 72 34 58 Q34 46 50 22Z", k.l) + eS("M50 22 Q66 46 66 58 Q66 72 50 72 Q34 72 34 58 Q34 46 50 22Z", k.i, 2)
+  + [[22, 84], [30, 88], [40, 86], [60, 86], [70, 88], [78, 84], [50, 90], [34, 80], [66, 80]].map((p) => eE(p[0], p[1], 2.4, 1.3, k.i)).join("")
+  + [[18, 50], [22, 38], [30, 28], [70, 28], [78, 38], [82, 50], [50, 12]].map((p) => eStar(p[0], p[1], 3, 5, k.a)).join(""));
+eG("nightroad", "a highland road at night with headlights in the bend", (k) =>
+  eP("M0 56 Q20 40 40 50 Q62 34 100 52 V100 H0Z", k.i, 0.6)
+  + eP("M30 100 L48 56 L52 56 L70 100Z", k.i)
+  + eS("M50 62 V68 M50 76 V84 M50 92 V100", k.a, 1.6)
+  + eP("M48 58 L18 74 L22 80Z M52 58 L82 74 L78 80Z", k.a, 0.45)
+  + eC(76, 22, 6, k.a) + eP("M24 66 l2 -12 l2 12Z", k.i, 0.5));
+eG("keris", "a keris with a wavy blade and carved hilt", (k) =>
+  eP("M50 8 Q44 16 49 24 Q54 31 48 38 Q43 45 49 52 Q54 58 49 64 L46 70 L54 70 Q58 62 54 56 Q49 49 54 42 Q59 34 54 27 Q50 20 52 12Z", k.i)
+  + eS("M50 14 Q48 20 51 26 Q53 32 50 38 Q47 45 51 52", k.a, 0.9)
+  + eP("M32 70 Q50 64 70 72 L68 76 Q50 72 34 76Z", k.i)
+  + eP("M46 76 Q41 86 48 94 Q56 96 54 88 Q51 82 54 76Z", k.i) + eC(50, 78, 1.6, k.a));
+eG("splitrock", "a split boulder closing over a glowing hollow", (k) =>
+  eGround(k, 88)
+  + eP("M8 88 L12 58 L22 42 L38 34 L46 40 L44 60 L47 88Z", k.i)
+  + eP("M92 88 L90 54 L80 38 L64 32 L54 40 L56 62 L53 88Z", k.i)
+  + eP("M46 40 L49 58 L47 88 L53 88 L56 62 L54 40 Q50 34 46 40Z", k.a, 0.85)
+  + eS("M16 64 l10 -4 l6 6 M82 60 l-10 -2 l-4 8", k.a, 1.2, 0.7)
+  + eS("M30 22 q4 -4 8 0 M62 18 q4 -4 8 0", k.i, 1.4, 0.5));
+eG("crownsea", "a crown sinking into a storm-swept strait", (k) =>
+  eP("M0 64 Q16 52 28 62 Q40 72 54 58 Q68 46 80 58 Q90 66 100 58 V100 H0Z", k.i)
+  + eWaves(76, k.a, 1.4, 0.7) + eWaves(88, k.a, 1.4, 0.5)
+  + eP("M34 46 L36 26 L43 36 L50 20 L57 36 L64 26 L66 46Z", k.a) + eR(34, 46, 32, 4, k.a)
+  + eS("M14 30 l4 -8 l4 6 M80 24 l4 -8 l4 6", k.i, 1.4, 0.6));
+
+// ---- Southeast Asia ----
+eG("hundredeggs", "a clutch of a hundred eggs between mountain and sea", (k) => {
+  let s = eP("M0 70 L22 34 L34 48 L44 36 L56 70Z", k.i, 0.6) + eP("M44 70 Q60 60 76 66 Q90 70 100 64 V100 H44Z", k.i, 0.6) + eWaves(80, k.a, 1.4, 0.7);
+  s += eE(50, 66, 22, 15, k.i);
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) s += eE(34 + c * 6.4 + (r % 2) * 3, 58 + r * 5, 2.2, 2.6, k.a);
+  return s; });
+eG("hanuman", "a crowned monkey warrior leaping with his tail curled", (k) =>
+  eS("M10 96 Q30 86 50 92 Q70 98 90 90", k.i, 3, 0.5)
+  + eP("M40 70 Q34 56 42 46 Q50 38 58 42 Q62 50 58 58 Q54 66 48 72Z", k.i)
+  + eS("M56 46 Q68 38 80 26 M44 50 Q32 42 20 44 M44 70 Q36 80 26 84 M50 70 Q60 78 64 90", k.i, 5)
+  + eC(60, 34, 7, k.i) + eP("M64 34 Q70 34 70 38 Q66 40 62 38Z", k.i) + eC(62, 32, 1.2, k.a)
+  + eP("M55 28 L58 14 L60 20 L62 10 L64 20 L67 14 L67 28Z", k.a)
+  + eS("M40 66 Q20 66 16 52 Q14 40 24 38 Q30 40 26 46", k.i, 3)
+  + eS("M80 26 L86 20 M78 24 L84 16", k.a, 2));
+eG("frangipani", "frangipani blossoms on a dark branch under the moon", (k) => {
+  const fl = (x, y, s) => { let o = ""; for (let i = 0; i < 5; i++) o += '<ellipse cx="' + x + '" cy="' + (y - s) + '" rx="' + (s * 0.55) + '" ry="' + s + '" fill="' + k.l + '" stroke="' + k.i + '" stroke-width="0.8" transform="rotate(' + (i * 72) + " " + x + " " + y + ')"/>'; return o + eC(x, y, s * 0.35, k.a); };
+  return eC(72, 24, 10, k.l) + eCs(72, 24, 10, k.i, 1)
+    + eS("M6 94 Q24 70 40 66 Q60 62 76 70 M40 66 Q36 52 44 44", k.i, 4)
+    + fl(36, 52, 7) + fl(58, 62, 8) + fl(48, 40, 6) + fl(78, 70, 6); });
+eG("seaqueen", "a crown above a great curling wave of the southern sea", (k) =>
+  eP("M2 92 Q6 58 34 48 Q58 40 70 56 Q76 66 66 70 Q58 72 60 64 Q62 58 54 58 Q40 60 38 76 Q38 88 50 92Z", k.i)
+  + eS("M70 56 q4 -6 10 -4 M66 70 q6 2 10 -2", k.a, 1.4)
+  + eWaves(92, k.a, 1.4, 0.6)
+  + eP("M58 34 L60 18 L66 26 L72 14 L78 26 L84 18 L86 34Z", k.a) + eR(58, 34, 28, 3.5, k.a));
+eG("kinnari", "long tail feathers and wings over a lotus pond", (k) =>
+  eS("M2 84 Q50 76 98 84", k.a, 1.4, 0.7)
+  + eLotus(22, 88, 6, k.i) + eLotus(78, 90, 6, k.i)
+  + eP("M48 50 Q30 30 10 34 Q24 42 26 48 Q34 52 46 54Z M52 50 Q70 30 90 34 Q76 42 74 48 Q66 52 54 54Z", k.i)
+  + eP("M44 52 Q46 72 36 86 Q50 76 50 60 Q50 76 64 86 Q54 72 56 52Z", k.i)
+  + eC(50, 42, 6, k.i) + eP("M46 38 L50 28 L54 38Z", k.a));
+eG("fishjar", "a golden fish inside a water jar", (k) =>
+  eP("M30 30 Q24 30 26 36 Q14 50 18 70 Q22 90 50 92 Q78 90 82 70 Q86 50 74 36 Q76 30 70 30Z", k.i)
+  + eS("M26 36 Q50 30 74 36", k.a, 1.6)
+  + eP("M36 64 Q46 52 60 60 L68 54 L66 64 L68 74 L60 68 Q46 76 36 64Z", k.a)
+  + eC(42, 62, 1.4, k.i) + eS("M30 46 Q50 42 70 46", k.l, 1, 0.5));
+eG("exileboat", "a small sailboat alone on the open sea under a star", (k) =>
+  eP("M0 74 Q50 66 100 74 V100 H0Z", k.i, 0.6) + eWaves(84, k.a, 1.4, 0.6)
+  + eP("M30 68 L72 68 L64 76 L36 76Z", k.i) + eS("M50 68 V30", k.i, 2) + eP("M52 32 Q70 48 52 64Z M48 38 Q34 50 48 64Z", k.i)
+  + eStar(80, 22, 6, 8, k.a) + eP("M84 72 Q90 62 96 72Z", k.i));
+eG("starmaiden", "a bright eight-pointed star among small stars", (k) =>
+  eStar(50, 48, 26, 8, k.i) + eStar(50, 48, 12, 8, k.a)
+  + [[16, 22], [86, 26], [18, 78], [84, 80], [30, 12], [70, 88]].map((p) => eStar(p[0], p[1], 3.4, 4, k.i)).join(""));
+eG("rabbit", "a long-eared rabbit sitting in judgement", (k) =>
+  eGround(k, 86)
+  + eE(46, 68, 20, 16, k.i) + eC(62, 50, 11, k.i)
+  + eE(58, 28, 4, 14, k.i) + eE(68, 30, 4, 13, k.i)
+  + eC(66, 48, 1.8, k.a) + eE(30, 78, 5, 4, k.i) + eE(60, 82, 8, 4, k.i)
+  + eS("M18 40 h20 M28 40 v-10 M18 40 l-4 8 h8Z M38 40 l-4 8 h8Z", k.a, 1.4));
+eG("bananaghost", "a banana plant with broad leaves in the moonlight", (k) =>
+  eC(76, 22, 8, k.a)
+  + eP("M44 96 L46 46 L54 46 L56 96Z", k.i)
+  + eP("M50 48 Q30 30 8 34 Q30 44 50 50Z M50 46 Q42 20 22 10 Q36 30 48 48Z M50 46 Q66 22 86 22 Q66 34 52 50Z M52 50 Q74 44 94 54 Q72 56 52 54Z", k.i)
+  + eS("M50 50 Q30 40 12 36 M50 48 Q40 28 26 14 M52 50 Q70 32 82 24", k.f, 0.8, 0.6)
+  + eP("M54 62 Q64 66 62 78 Q56 74 54 62Z", k.i));
+eG("goose", "a golden hamsa goose gliding on the river", (k) =>
+  eWaves(80, k.a, 1.4, 0.7) + eWaves(90, k.a, 1.2, 0.5)
+  + eP("M20 72 Q24 56 46 58 Q58 58 62 48 Q60 34 66 26 Q74 20 80 26 L88 28 L80 31 Q72 32 72 40 Q74 58 66 68 Q52 78 20 72Z", k.i)
+  + eP("M28 64 Q44 54 58 62 Q46 64 28 64Z", k.a) + eC(76, 26, 1.6, k.a)
+  + eS("M18 70 q-6 -4 -10 -12", k.i, 2.4));
+eG("popa", "Mount Popa's volcanic plug with a stair to the summit", (k) =>
+  eP("M0 90 Q30 68 50 70 Q74 66 100 88 V100 H0Z", k.i, 0.6)
+  + eP("M34 70 Q32 44 38 30 Q46 22 56 24 Q66 30 64 48 Q66 62 66 70Z", k.i)
+  + eS("M40 70 L46 60 L42 52 L50 44 L46 36 L54 28", k.a, 1.4, 0.9)
+  + eP("M50 24 L50 14 L54 18Z", k.a) + eS("M8 40 q6 -4 12 0 M80 30 q6 -4 12 0", k.i, 1.4, 0.5));
+eG("boleaf", "a heart-shaped bo-tree leaf", (k) =>
+  eP("M50 92 Q48 82 50 80 Q20 66 18 42 Q18 22 34 18 Q46 16 50 28 Q54 16 66 18 Q82 22 82 42 Q80 66 50 80Z", k.i)
+  + eS("M50 80 V28 M50 70 L32 54 M50 70 L68 54 M50 58 L30 40 M50 58 L70 40 M50 46 L36 28 M50 46 L64 28", k.a, 1.1)
+  + eS("M50 80 Q49 88 51 96", k.i, 1.6));
+eG("mooneater", "a sea serpent rising to swallow the moon", (k) =>
+  eP("M0 80 Q50 70 100 80 V100 H0Z", k.i, 0.6) + eWaves(88, k.a, 1.4, 0.6)
+  + eS("M18 92 Q14 66 34 62 Q56 58 56 40", k.i, 8)
+  + eP("M48 44 Q48 28 60 24 L72 28 L62 34 L74 36 Q62 46 48 44Z", k.i) + eC(60, 30, 1.6, k.a)
+  + eC(80, 22, 10, k.a) + eP("M70 24 Q76 30 80 32 Q74 32 70 24Z", k.i)
+  + [[20, 22], [32, 14], [92, 44], [10, 40], [44, 12], [92, 10]].map((p) => eC(p[0], p[1], 2, k.a, 0.8)).join(""));
+
+// ---- East & South Asia ----
+eG("orochi", "an eight-headed serpent rising from the river", (k) => {
+  let s = eWaves(90, k.a, 1.4, 0.6) + eE(50, 84, 32, 9, k.i);
+  const heads = [[10, 46, -1], [18, 28, -1], [32, 14, -1], [46, 8, -1], [56, 8, 1], [70, 14, 1], [84, 28, 1], [90, 46, 1]];
+  heads.forEach((h) => { const dx = h[2] * 7;
+    s += eS("M50 82 Q" + ((50 + h[0]) / 2) + " " + (h[1] + 34) + " " + h[0] + " " + (h[1] + 8), k.i, 4.4)
+      + eP("M" + (h[0] - 4) + " " + (h[1] + 9) + " Q" + h[0] + " " + (h[1] + 1) + " " + (h[0] + dx) + " " + (h[1] + 3) + " L" + (h[0] + dx * 1.3) + " " + (h[1] + 6) + " Q" + (h[0] + dx * 0.4) + " " + (h[1] + 11) + " " + (h[0] - 4) + " " + (h[1] + 9) + "Z", k.i)
+      + eC(h[0] + dx * 0.55, h[1] + 4.6, 1, k.a); });
+  return s; });
+eG("suncave", "the sun breaking out of a rock cave as a rooster crows", (k) =>
+  eC(50, 54, 16, k.a) + eS("M50 30 v-12 M32 38 l-8 -8 M68 38 l8 -8 M28 56 h-12 M72 56 h12", k.a, 2.4)
+  + eP("M0 100 V30 Q14 20 26 40 Q30 62 34 100Z M100 100 V24 Q86 18 74 40 Q70 62 66 100Z", k.i)
+  + eP("M38 100 L38 78 L62 78 L62 100Z", k.i, 0.4)
+  + eP("M78 64 Q74 58 78 54 L80 50 L82 54 L86 52 L84 56 Q90 60 88 68 Q84 74 78 72Z", k.f) );
+eG("bamboomoon", "bamboo stalks with one glowing joint under a full moon", (k) =>
+  eC(72, 24, 13, k.l) + eCs(72, 24, 13, k.i, 1)
+  + eR(24, 6, 7, 94, k.i) + eR(40, 14, 7, 86, k.i) + eR(58, 34, 7, 66, k.i)
+  + eS("M23 30 h9 M23 56 h9 M39 40 h9 M39 68 h9 M57 58 h9 M57 82 h9", k.f, 1.4)
+  + eR(40.5, 41.5, 6, 26, k.a)
+  + eP("M31 26 Q42 18 48 20 Q38 24 31 30Z M48 36 Q58 30 64 32 Q54 36 47 42Z", k.i));
+eG("lotuswheels", "a lotus flower inside a flaming wheel", (k) => {
+  let s = eCs(50, 50, 30, k.i, 5) + eCs(50, 50, 22, k.i, 1.4);
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, x = 50 + 36 * Math.cos(a), y = 50 + 36 * Math.sin(a);
+    s += '<path d="M-4 0 Q0 -10 0 -14 Q4 -8 4 0Z" fill="' + k.a + '" transform="translate(' + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + (i * 30 + 90) + ')"/>'; }
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; s += eS("M" + (50 + 22 * Math.cos(a)).toFixed(1) + " " + (50 + 22 * Math.sin(a)).toFixed(1) + " L" + (50 + 28 * Math.cos(a)).toFixed(1) + " " + (50 + 28 * Math.sin(a)).toFixed(1), k.i, 2.4); }
+  return s + eLotus(50, 62, 11, k.i) + eC(50, 50, 2, k.a); });
+eG("moonrabbit", "a rabbit pounding a mortar on the face of the moon", (k) =>
+  eC(50, 48, 36, k.l) + eCs(50, 48, 36, k.i, 1.2)
+  + eE(42, 58, 12, 10, k.i) + eC(52, 46, 7, k.i) + eE(49, 32, 2.6, 9, k.i) + eE(56, 33, 2.6, 8, k.i)
+  + eP("M62 58 L76 58 L74 72 L64 72Z", k.i) + eS("M58 46 L70 54", k.i, 2.6));
+eG("moonpalace", "a moon palace pavilion and cassia tree within the full moon", (k) =>
+  eC(50, 48, 36, k.l) + eCs(50, 48, 36, k.i, 1.2)
+  + eP("M26 54 Q36 48 40 42 L60 42 Q64 48 74 54Z", k.i) + eR(32, 54, 36, 3, k.i) + eR(36, 57, 3, 14, k.i) + eR(61, 57, 3, 14, k.i) + eR(30, 71, 40, 3, k.i)
+  + eP("M44 42 Q50 34 56 42Z", k.i) + eTree(78, 70, 26, k.i, 0.6)
+  + eS("M10 82 q10 -4 20 0 M70 84 q10 -4 20 0", k.a, 1.4));
+eG("peach", "a great peach floating down a river", (k) =>
+  eWaves(82, k.a, 1.4, 0.7) + eWaves(92, k.a, 1.2, 0.5)
+  + eP("M50 30 Q74 28 76 52 Q76 74 50 78 Q24 74 24 52 Q26 28 50 30Z", k.i)
+  + eS("M50 32 Q44 54 50 76", k.f, 1.6, 0.6)
+  + eP("M50 30 Q56 16 70 14 Q66 26 52 30Z M48 30 Q40 18 28 20 Q34 28 48 31Z", k.i)
+  + eE(38, 48, 5, 8, k.a, 0.35));
+eG("turtle", "a sea turtle swimming over the waves", (k) =>
+  eWaves(86, k.a, 1.4, 0.6)
+  + eE(50, 52, 22, 17, k.i) + eC(50, 30, 6, k.i)
+  + eP("M30 40 Q14 30 10 40 Q20 44 32 46Z M70 40 Q86 30 90 40 Q80 44 68 46Z M34 64 Q20 72 22 78 Q30 72 38 68Z M66 64 Q80 72 78 78 Q70 72 62 68Z", k.i)
+  + eS("M50 38 V66 M36 46 L64 58 M64 46 L36 58", k.a, 1.2) + eCs(50, 52, 9, k.a, 1.2));
+eG("turtlebox", "a turtle swimming beneath a tied lacquer box", (k) =>
+  eWaves(88, k.a, 1.4, 0.6)
+  + eE(50, 62, 20, 15, k.i) + eC(50, 42, 5.5, k.i)
+  + eP("M32 52 Q18 44 14 52 Q24 56 34 58Z M68 52 Q82 44 86 52 Q76 56 66 58Z", k.i)
+  + eS("M40 56 L60 68 M60 56 L40 68", k.a, 1.2)
+  + eR(38, 12, 24, 16, k.i) + eS("M38 20 h24 M50 12 v16", k.a, 1.6) + eS("M50 28 q-4 4 -2 8 M50 28 q4 4 2 8", k.a, 1.2));
+eG("storylamp", "an oil lamp whose smoke curls into stars above an open book", (k) =>
+  eP("M14 82 Q32 76 50 82 Q68 76 86 82 L86 88 Q68 82 50 88 Q32 82 14 88Z", k.i)
+  + eP("M26 70 Q30 60 46 62 L62 62 Q70 58 76 54 Q72 64 66 68 Q60 74 40 74 Q28 74 26 70Z", k.i) + eE(44, 60, 6, 2.4, k.i)
+  + eP("M76 54 Q82 46 78 40 Q86 46 80 54Z", k.a)
+  + eS("M78 38 Q70 30 76 22 Q82 14 72 8", k.i, 1.4, 0.5)
+  + eStar(62, 14, 3.4, 8, k.a) + eStar(86, 20, 2.6, 8, k.a) + eStar(48, 26, 2.4, 8, k.a));
+eG("sack", "a tied sack and walking stick on a moonlit path", (k) =>
+  eGround(k, 86) + eC(74, 22, 8, k.a)
+  + eP("M30 86 Q20 60 34 44 L38 34 L50 34 L52 44 Q70 58 60 86Z", k.i)
+  + eS("M36 36 Q44 30 52 36", k.a, 2) + eS("M66 92 L80 34", k.i, 3) + eS("M78 34 q4 -4 6 0", k.i, 3));
+eG("diya", "three oil lamps with flames and marigold flowers", (k) => {
+  const lamp = (x, y, s) => '<g transform="translate(' + x + " " + y + ") scale(" + s + ')">' + eP("M-14 0 Q0 16 14 0 Q6 4 -14 0Z", k.i) + eP("M-14 0 Q0 4 14 0 Q0 -3 -14 0Z", k.i) + eP("M9 -1 Q4 -12 9 -22 Q14 -12 9 -1Z", k.a) + "</g>";
+  return lamp(24, 62, 0.9) + lamp(50, 52, 1.1) + lamp(76, 62, 0.9) + eS("M6 80 Q50 92 94 80", k.i, 3)
+    + [14, 30, 50, 70, 86].map((x, i) => eC(x, 84 + (i % 2 ? 2 : -1), 5, k.a) + eC(x, 84 + (i % 2 ? 2 : -1), 2, k.i, 0.5)).join(""); });
+eG("vetaltree", "a great tree at night with eyes in its branches and a lantern below", (k) =>
+  eP("M44 96 Q46 70 42 54 Q30 44 14 46 Q30 40 42 46 Q38 30 24 22 Q40 26 48 42 Q52 24 64 16 Q56 30 54 44 Q66 34 84 36 Q66 42 56 52 Q54 72 58 96Z", k.i)
+  + eE(30, 36, 18, 10, k.i, 0.5) + eE(70, 30, 18, 10, k.i, 0.5)
+  + eE(60, 30, 2.2, 1.4, k.a) + eE(66, 30, 2.2, 1.4, k.a)
+  + eS("M78 60 V68", k.i, 1) + eR(74, 68, 8, 10, k.a) + eS("M10 96 Q50 88 90 96", k.i, 3, 0.6));
+eG("goldenbird", "a golden-winged bird king over snow peaks", (k) =>
+  eP("M0 94 L20 64 L30 74 L46 54 L64 80 L78 62 L100 94Z", k.i, 0.55) + eP("M44 58 L46 54 L50 60Z M76 64 L78 62 L80 66Z", k.l)
+  + eBird(k, true, false));
+eG("yeti", "large footprints crossing snow below Himalayan peaks", (k) =>
+  eP("M0 64 L18 36 L28 46 L44 22 L62 50 L74 34 L100 64Z", k.i)
+  + eP("M38 32 L44 22 L50 32Z M70 40 L74 34 L78 40Z", k.l)
+  + eS("M0 66 Q50 58 100 66", k.l, 2)
+  + eFoot(30, 88, 1.3, k.i, -12) + eFoot(48, 78, 1.3, k.i, 8) + eFoot(64, 90, 1.3, k.i, -12) + eFoot(80, 78, 1.1, k.i, 8));
+
+// ---- West & Central Asia ----
+eG("brassflask", "a sealed brass flask with smoke escaping", (k) =>
+  eP("M40 28 L60 28 L58 38 Q76 46 74 66 Q72 88 50 90 Q28 88 26 66 Q24 46 42 38Z", k.i)
+  + eR(38, 22, 24, 6, k.i) + eC(50, 20, 4, k.a)
+  + eS("M30 62 Q50 56 70 62 M30 72 Q50 66 70 72", k.a, 1.4)
+  + eS("M56 18 Q66 10 60 4 M44 18 Q36 10 42 2", k.i, 1.4, 0.5));
+eG("crownedserpent", "a crowned serpent queen coiled among smaller snakes", (k) =>
+  eS("M28 90 Q14 76 30 66 Q50 54 70 66 Q84 76 70 88 Q58 96 46 88", k.i, 8)
+  + eS("M46 88 Q30 80 44 70 Q56 62 56 46 Q56 34 50 30", k.i, 7)
+  + eE(50, 26, 8, 6, k.i) + eC(47, 25, 1.4, k.a) + eC(53, 25, 1.4, k.a)
+  + eP("M40 20 L42 8 L46 14 L50 4 L54 14 L58 8 L60 20Z", k.a)
+  + eS("M10 60 q6 -6 12 0 t12 0", k.i, 2.4, 0.7) + eS("M68 46 q6 -6 12 0 t12 0", k.i, 2.4, 0.7));
+eG("stormserpent", "a lightning bolt striking a coiled serpent", (k) =>
+  eS("M20 86 Q10 70 26 64 Q44 58 56 68 Q70 80 84 70 Q92 62 86 52", k.i, 8) + eE(84, 48, 6, 5, k.i) + eC(86, 47, 1.2, k.a)
+  + eP("M56 8 L36 42 L50 42 L40 70 L68 32 L54 32 L66 8Z", k.a)
+  + eS("M10 20 q8 -6 16 0 M70 14 q8 -6 16 0", k.i, 1.6, 0.5));
+eG("underworld", "a dark cleft in the steppe hills with steps leading down", (k) =>
+  eP("M0 70 Q20 44 40 52 Q60 36 100 58 V100 H0Z", k.i, 0.6)
+  + eP("M34 100 Q38 74 50 64 Q62 74 66 100Z", k.i)
+  + eS("M44 76 h12 M41 84 h18 M38 92 h24", k.a, 1.6)
+  + eP("M50 62 Q46 54 50 46 Q54 54 50 62Z", k.a)
+  + eS("M14 30 q6 -4 12 0 M74 24 q6 -4 12 0", k.i, 1.4, 0.5));
+eG("whirlwind", "a whirlwind spinning above a wide river", (k) =>
+  eWaves(84, k.a, 1.4, 0.7) + eWaves(93, k.a, 1.2, 0.5)
+  + eS("M22 18 Q50 10 78 18 M28 30 Q50 24 72 30 M34 42 Q50 38 66 42 M40 54 Q50 50 60 54 M44 66 Q50 64 56 66 M48 76 Q50 74 52 76", k.i, 4)
+  + eP("M74 8 L64 26 L72 26 L64 42 L82 20 L74 20 L80 8Z", k.a));
+
+// ---- Europe ----
+eG("hall", "a timber mead-hall with a lit door and claw marks across the night", (k) =>
+  eGround(k, 82)
+  + eP("M18 82 L18 56 L50 40 L82 56 L82 82Z", k.i)
+  + eS("M18 56 L14 46 M82 56 L86 46", k.i, 3) + eS("M50 40 L44 32 M50 40 L56 32", k.i, 3)
+  + eR(44, 64, 12, 18, k.a)
+  + eS("M60 12 L76 30 M66 10 L82 28 M72 10 L88 26", k.a, 2.2, 0.8));
+eG("waterhorse", "a water-horse rising from a loch, its mane like weed", (k) =>
+  eWaves(80, k.a, 1.4, 0.7) + eWaves(90, k.a, 1.2, 0.5)
+  + eP("M30 80 Q34 56 46 44 Q50 30 62 22 L72 20 Q80 22 82 30 L76 32 L70 30 Q66 40 64 50 Q62 64 64 80Z", k.i)
+  + eS("M46 44 Q36 38 32 28 M50 36 Q42 28 42 18 M56 28 Q52 20 54 12", k.i, 2.6) + eC(70, 25, 1.4, k.a));
+eG("dragonsword", "a sword standing upright in a dragon's coils", (k) =>
+  eS("M14 82 Q14 60 36 60 Q60 60 62 76 Q62 92 40 92 Q22 92 22 78", k.i, 8) + eS("M14 82 Q10 90 4 92", k.i, 4)
+  + eP("M58 76 Q64 64 76 64 L86 68 L76 72 L84 76 Q74 82 62 80Z", k.i) + eC(74, 68, 1.4, k.a)
+  + eP("M48 6 L52 6 L53 72 L50 78 L47 72Z", k.a) + eR(38, 22, 24, 4, k.a) + eR(48, 8, 4, 14, k.i) + eC(50, 6, 3, k.a));
+eG("ouroboros", "a world serpent circling the sea, biting its own tail", (k) =>
+  eCs(50, 50, 32, k.i, 10)
+  + eS("M50 18 Q52 26 46 30", k.a, 1.2)
+  + eP("M40 14 Q50 8 62 14 L66 22 L56 22 L48 20Z", k.i) + eC(56, 15, 1.4, k.a)
+  + eWaves(48, k.a, 1.4, 0.7) + eWaves(58, k.a, 1.2, 0.5)
+  + [0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = i * Math.PI / 4 + 0.3; return eC((50 + 32 * Math.cos(a)).toFixed(1), (50 + 32 * Math.sin(a)).toFixed(1), 1.4, k.a); }).join(""));
+eG("towerserpent", "a castle tower with a serpent's tail coiled around it", (k) =>
+  eGround(k, 90)
+  + eR(38, 24, 24, 66, k.i) + eP("M36 24 L36 16 L41 16 L41 20 L47 20 L47 16 L53 16 L53 20 L59 20 L59 16 L64 16 L64 24Z", k.i)
+  + eR(46, 40, 8, 12, k.a)
+  + eS("M18 86 Q30 70 62 72 Q80 74 74 60 Q68 50 40 52 Q22 54 30 42 Q38 34 66 36", k.i, 6)
+  + eP("M66 36 Q80 34 86 26 Q82 40 66 40Z", k.i) + eS("M64 34 q6 -10 18 -12", k.a, 1.2));
+eG("boulders", "a giant's boulders flying over the coast", (k) =>
+  eP("M0 80 Q30 72 60 78 Q80 82 100 76 V100 H0Z", k.i, 0.6) + eWaves(90, k.a, 1.2, 0.6)
+  + eP("M58 30 Q60 18 74 18 Q86 20 86 32 Q84 44 70 44 Q58 42 58 30Z", k.i)
+  + eS("M54 36 Q36 46 22 70 M56 28 Q40 30 24 48", k.a, 1.6, 0.6)
+  + eP("M14 80 Q14 68 24 68 Q32 70 32 80Z M34 80 Q36 72 42 72 Q48 74 46 80Z", k.i));
+eG("basilisk", "a rooster-crested serpent with a deadly stare", (k) =>
+  eS("M20 90 Q8 74 24 68 Q42 62 52 72 Q62 82 74 72 Q80 62 70 54", k.i, 8)
+  + eP("M58 56 Q56 40 66 34 Q76 30 82 38 L92 42 L82 46 Q80 56 70 58Z", k.i)
+  + eP("M64 34 Q62 24 68 22 Q70 28 72 22 Q76 26 76 32Z", k.a) + eP("M82 46 Q82 54 78 54Z", k.a)
+  + eC(76, 39, 1.8, k.a) + eS("M86 34 L96 26 M88 40 L98 38 M86 46 L94 52", k.a, 1.4, 0.8));
+eG("birchriver", "silver birches leaning over a moonlit river", (k) =>
+  eC(66, 22, 9, k.l) + eCs(66, 22, 9, k.i, 1)
+  + eP("M0 70 Q50 62 100 70 V100 H0Z", k.i, 0.55) + eWaves(80, k.a, 1.4, 0.7)
+  + eP("M18 72 L22 6 L28 6 L26 72Z M36 72 L42 14 L47 14 L42 72Z", k.l) + eS("M18 72 L22 6 L28 6 L26 72Z M36 72 L42 14 L47 14 L42 72Z", k.i, 1)
+  + eS("M21 20 h5 M20 34 h5 M19 50 h6 M41 26 h5 M40 42 h5 M39 58 h5", k.i, 2)
+  + eP("M76 72 Q70 56 74 44 Q80 54 80 72Z", k.i, 0.35));
+eG("minelamp", "a miner's lamp lighting crystals in the rock", (k) =>
+  eP("M0 0 H100 V100 H0Z", k.i, 0.25)
+  + eP("M8 96 L20 70 L28 84 L36 66 L44 96Z M60 96 L70 76 L78 88 L88 72 L94 96Z", k.i)
+  + eP("M20 70 L24 60 L28 70Z M36 66 L40 56 L44 66Z M70 76 L74 66 L78 76Z", k.a)
+  + eS("M50 10 V24", k.i, 1.2) + eP("M44 24 L56 24 L58 44 L42 44Z", k.i) + eP("M46 28 L54 28 L55 40 L45 40Z", k.a)
+  + eS("M60 54 L82 46 M70 46 Q80 40 86 46", k.i, 3));
+eG("comb", "a silver comb on a sea cliff beneath the moon", (k) =>
+  eC(28, 24, 9, k.l) + eCs(28, 24, 9, k.i, 1)
+  + eP("M60 100 L66 60 L80 54 L100 58 V100Z", k.i)
+  + eP("M24 60 Q50 52 76 60 L74 66 L26 66Z", k.a)
+  + [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => eR(28 + i * 5, 66, 2.4, 14, k.a)).join("")
+  + eS("M6 46 Q20 40 32 46 M10 90 Q28 84 44 90", k.i, 1.6, 0.6));
+eG("bowlbroom", "a bowl of cream by the hearth and a broom against the wall", (k) =>
+  eR(0, 84, 100, 16, k.i, 0.45)
+  + eP("M18 66 Q20 84 38 84 Q56 84 58 66Z", k.i) + eE(38, 66, 20, 4, k.l) + eE(38, 66, 20, 4, "none")
+  + eS("M30 58 q-4 -6 0 -12 M40 58 q-4 -6 0 -12", k.i, 1.4, 0.5)
+  + eS("M80 14 L72 70", k.i, 3) + eP("M70 66 L62 92 L86 92 L76 66Z", k.i) + eS("M68 74 L66 90 M74 74 L74 90 M80 74 L82 90", k.a, 1));
+eG("rider", "a crowned rider galloping with a hound", (k) =>
+  eGround(k, 88)
+  + eP("M18 62 Q20 50 36 50 L60 48 Q66 42 70 34 Q72 26 80 24 L88 28 L86 34 L80 34 Q78 44 72 54 L70 64 Q50 70 28 66Z", k.i)
+  + eP("M70 32 Q64 28 66 22 Q72 26 74 28Z", k.i)
+  + eS("M28 66 L14 78 M36 66 L40 86 M62 64 L56 84 M70 60 L86 74", k.i, 4)
+  + eS("M18 60 Q8 60 6 70", k.i, 3)
+  + eC(46, 34, 5, k.i) + eP("M41 38 L51 38 L55 52 L37 52Z", k.i) + eP("M42 30 L43 24 L45 27 L46 22 L48 27 L50 24 L50 30Z", k.a)
+  + eP("M4 88 Q8 80 18 80 L26 78 L30 74 L32 80 L28 84 Q20 88 4 88Z", k.i) + eC(84, 28, 1.1, k.a));
+eG("hagcave", "a dark cave mouth in the hills under a gnarled oak", (k) =>
+  eP("M0 100 V60 Q30 34 60 46 Q80 52 100 44 V100Z", k.i)
+  + eP("M30 100 Q32 72 44 66 Q58 70 60 100Z", k.f, 0.35)
+  + eE(42, 80, 2.4, 1.6, k.a) + eE(50, 80, 2.4, 1.6, k.a)
+  + eS("M78 50 Q76 36 82 24 M80 34 Q70 28 64 30 M82 28 Q90 20 96 22", k.i, 3)
+  + eE(82, 20, 14, 8, k.i, 0.7));
+eG("swanboat", "a swan drawing a small boat across a lake", (k) =>
+  eWaves(80, k.a, 1.4, 0.7) + eWaves(90, k.a, 1.2, 0.5)
+  + eP("M44 74 Q50 62 66 64 Q74 64 76 56 Q74 42 80 36 Q86 32 90 38 L96 40 L90 42 Q84 44 84 52 Q86 68 74 74Z", k.l) + eS("M44 74 Q50 62 66 64 Q74 64 76 56 Q74 42 80 36 Q86 32 90 38 L96 40 L90 42 Q84 44 84 52 Q86 68 74 74Z", k.i, 1.4)
+  + eS("M48 70 L30 66", k.i, 1) + eP("M6 66 L34 66 L30 76 L10 76Z", k.i) + eS("M18 66 V42", k.i, 2) + eP("M12 46 L24 46 L24 58 Q18 62 12 58Z", k.a));
+eG("windpeaks", "ribbons of wind streaming past mountain peaks", (k) =>
+  eP("M0 92 L24 52 L36 64 L54 34 L74 64 L84 54 L100 92Z", k.i)
+  + eP("M50 40 L54 34 L58 40Z", k.l)
+  + eS("M4 30 Q30 20 50 28 Q70 36 96 24 M8 44 Q30 36 46 42 M60 18 Q76 12 94 16", k.a, 1.8)
+  + eS("M20 20 l3 -2 l3 2 M80 34 l3 -2 l3 2", k.i, 1.2));
+eG("horn", "an ivory horn sounding over mountain passes", (k) =>
+  eP("M0 90 L20 62 L34 74 L52 50 L70 74 L84 60 L100 90Z", k.i, 0.6)
+  + eP("M18 50 Q40 24 74 26 L78 34 Q46 36 24 56Z", k.l) + eS("M18 50 Q40 24 74 26 L78 34 Q46 36 24 56Z", k.i, 1.6)
+  + eS("M30 40 l3 4 M44 32 l2 5 M58 28 l1 6", k.i, 1.2) + eR(74, 25, 5, 10, k.a)
+  + eS("M84 22 q6 8 0 16 M90 16 q10 14 0 28", k.a, 1.6));
+eG("hourglass", "an hourglass with its sand running beside a sealed pact", (k) =>
+  eR(28, 16, 36, 5, k.i) + eR(28, 79, 36, 5, k.i)
+  + eS("M32 21 Q32 40 46 50 Q32 60 32 79 M60 21 Q60 40 46 50 Q60 60 60 79", k.i, 3)
+  + eP("M38 34 L54 34 Q50 44 46 48 Q42 44 38 34Z", k.a) + eS("M46 48 V72", k.a, 1) + eP("M36 79 Q46 66 56 79Z", k.a)
+  + eP("M66 60 L86 60 L86 82 L66 82Z", k.l) + eS("M66 60 L86 60 L86 82 L66 82Z", k.i, 1.2) + eS("M70 66 h12 M70 71 h12 M70 76 h8", k.i, 1) + eC(80, 82, 3, k.a));
+eG("huldra", "a hollow old tree among dark spruces", (k) =>
+  eC(78, 20, 7, k.l)
+  + ePine(14, 92, 56, k.i, 0.7) + ePine(86, 96, 50, k.i, 0.7)
+  + eP("M36 96 Q40 60 36 30 Q44 22 52 24 Q60 22 64 30 Q60 60 64 96Z", k.i)
+  + eP("M44 80 Q42 58 48 46 Q54 58 56 80Z", k.f, 0.5)
+  + eS("M40 30 Q30 18 22 22 M60 30 Q70 20 78 26", k.i, 3));
+eG("golem", "a clay figure standing before steep old-town roofs", (k) =>
+  eP("M0 70 L0 50 L12 36 L22 50 L22 40 L30 32 L38 40 L38 22 L42 14 L46 22 L46 50 L58 38 L70 50 L70 30 L74 24 L78 30 L78 50 L90 40 L100 50 V70Z", k.i, 0.5)
+  + eR(40, 34, 20, 18, k.i) + eR(36, 52, 28, 26, k.i) + eR(30, 54, 7, 22, k.i) + eR(63, 54, 7, 22, k.i)
+  + eR(38, 78, 9, 16, k.i) + eR(53, 78, 9, 16, k.i)
+  + eR(44, 40, 3, 3, k.a) + eR(53, 40, 3, 3, k.a) + eS("M44 47 h12", k.a, 1.2));
+eG("seal", "a seal resting on a skerry in the waves", (k) =>
+  eWaves(84, k.a, 1.4, 0.7) + eWaves(93, k.a, 1.2, 0.5)
+  + eP("M14 80 Q20 66 50 68 Q78 66 88 80Z", k.i, 0.65)
+  + eP("M22 68 Q28 54 50 52 Q62 50 66 40 Q70 30 80 32 Q88 36 84 44 Q80 54 72 60 Q80 64 84 68 Q60 74 22 68Z", k.i)
+  + eC(80, 37, 1.4, k.a) + eS("M84 42 l6 -1 M84 44 l6 2", k.a, 0.8));
+eG("chainedrock", "a chained sea rock and a monster rising from the waves", (k) =>
+  eWaves(86, k.a, 1.4, 0.7)
+  + eP("M18 96 L24 30 Q32 20 40 30 L46 96Z", k.i)
+  + [0, 1, 2, 3].map((i) => eE(48 + i * 6, 46 + i * 2, 3, 2, "none") + '<ellipse cx="' + (48 + i * 6) + '" cy="' + (46 + i * 2) + '" rx="3" ry="2" fill="none" stroke="' + k.a + '" stroke-width="1.4"/>').join("")
+  + eS("M60 96 Q58 76 70 70 Q84 66 84 52", k.i, 7) + eP("M78 54 Q80 40 90 38 L98 42 L92 46 L98 50 Q90 58 78 54Z", k.i) + eC(90, 44, 1.2, k.a));
+eG("staffroad", "a walking staff beside a long road to the horizon", (k) =>
+  eC(50, 46, 12, k.a, 0.85)
+  + eP("M0 50 Q50 44 100 50 V100 H0Z", k.i, 0.55)
+  + eP("M30 100 L48 50 L52 50 L70 100Z", k.i)
+  + eS("M78 96 L70 22", k.i, 3) + eS("M70 22 q-4 -6 2 -8", k.i, 3)
+  + eR(18, 72, 4, 10, k.i) + eR(84, 64, 3, 8, k.i));
+eG("greeksphinx", "a seated winged sphinx in black-figure style", (k) =>
+  eR(22, 80, 56, 5, k.i) + eR(26, 85, 48, 12, k.i) + eS("M26 91 h48", k.a, 1)
+  + eP("M28 80 L30 62 Q32 52 44 52 L62 52 Q70 52 72 60 L74 80 L68 80 L66 66 L60 66 L58 80 L52 80 Q52 70 46 68 Q38 70 36 80Z", k.i)
+  + eP("M30 64 Q20 60 22 48 Q26 56 30 58Z", k.i)
+  + eP("M62 54 Q66 40 66 30 Q72 26 76 30 Q78 40 72 54Z", k.i)
+  + eC(70, 24, 7, k.i) + eP("M63 22 Q60 30 64 36 L66 28Z", k.i) + eP("M76 24 L80 26 L76 28Z", k.i)
+  + eP("M48 54 Q32 40 36 12 Q42 30 56 34 Q48 26 50 16 Q58 32 62 52Z", k.i)
+  + eS("M40 30 Q46 34 54 36 M44 22 Q48 28 54 30", k.a, 1, 0.8)
+  + eS("M40 58 h18 M42 62 h16", k.a, 1) + eC(72, 23, 1.2, k.a));
+// ---- Africa ----
+eG("spider", "a spider at the centre of its web", (k) => {
+  let s = "";
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; s += eS("M50 50 L" + (50 + 46 * Math.cos(a)).toFixed(1) + " " + (50 + 46 * Math.sin(a)).toFixed(1), k.a, 0.9, 0.8); }
+  [16, 28, 40].forEach((r) => { let d = ""; for (let i = 0; i <= 8; i++) { const a = i * Math.PI / 4; d += (i ? " L" : "M") + (50 + r * Math.cos(a)).toFixed(1) + " " + (50 + r * Math.sin(a)).toFixed(1); } s += eS(d, k.a, 0.9, 0.7); });
+  s += eE(50, 56, 9, 11, k.i) + eC(50, 42, 6, k.i)
+    + eS("M44 50 Q30 40 26 26 M44 54 Q28 52 18 46 M44 60 Q30 66 22 76 M46 64 Q40 76 34 88 M56 50 Q70 40 74 26 M56 54 Q72 52 82 46 M56 60 Q70 66 78 76 M54 64 Q60 76 66 88", k.i, 2.6)
+    + eC(48, 40, 1.4, k.a) + eC(52, 40, 1.4, k.a);
+  return s; });
+eG("spiderbox", "a spider carrying the box of all stories", (k) =>
+  EG.spider(k) + eR(36, 8, 28, 16, k.i) + eS("M36 16 h28 M50 8 v16", k.a, 1.4));
+eG("mermaid", "a water spirit's fish tail curling from the waves with a coiled snake", (k) =>
+  eWaves(78, k.a, 1.4, 0.7) + eWaves(88, k.a, 1.2, 0.5)
+  + eP("M30 80 Q34 50 54 40 Q66 34 64 22 Q74 30 70 44 Q60 60 52 80Z", k.i)
+  + eP("M64 22 Q60 10 50 8 Q60 6 66 14 Q72 6 82 8 Q72 12 68 22Z", k.i)
+  + eS("M12 58 Q22 44 34 54 Q44 62 54 52 Q62 44 74 50 Q82 54 88 46", k.a, 3)
+  + eE(90, 44, 4, 3, k.a) + eCs(22, 26, 7, k.i, 2.4) + eS("M22 33 V44", k.i, 2.4));
+eG("firefly", "a glowing firefly drifting over a thatched village", (k) =>
+  eP("M8 90 V70 L22 56 L36 70 V90Z M58 90 V72 L72 58 L86 72 V90Z", k.i, 0.75)
+  + eS("M6 72 L22 54 L38 72 M56 74 L72 56 L88 74", k.i, 3, 0.75)
+  + eE(56, 32, 10, 10, k.a, 0.3) + eE(56, 32, 5, 4, k.a) + eE(48, 30, 4, 3, k.i)
+  + eP("M48 28 Q40 16 34 20 Q42 22 48 30Z M50 28 Q50 16 44 12 Q46 22 50 30Z", k.i, 0.7)
+  + [[36, 42], [28, 50], [22, 40], [16, 50]].map((p, i) => eC(p[0], p[1], 1.6 - i * 0.2, k.a)).join(""));
+eG("lightning", "twin lightning bolts from a storm cloud and a flame below", (k) =>
+  eP("M14 34 Q12 20 26 20 Q30 8 46 12 Q56 4 68 12 Q86 10 86 26 Q94 32 86 38 L18 38 Q10 38 14 34Z", k.i)
+  + eP("M34 38 L24 60 L34 60 L26 84 L46 54 L36 54 L44 38Z M64 38 L56 56 L64 56 L58 74 L74 50 L66 50 L72 38Z", k.a)
+  + eP("M42 96 Q34 86 42 78 Q42 86 48 84 Q46 76 52 70 Q56 80 60 84 Q66 86 62 94Z", k.i));
+eG("nightbed", "a bed raised high on bricks with eyes glinting underneath", (k) =>
+  eR(0, 86, 100, 14, k.i, 0.45)
+  + eR(14, 44, 72, 8, k.i) + eR(14, 34, 6, 18, k.i) + eR(80, 26, 6, 26, k.i) + eE(30, 40, 10, 4, k.i)
+  + eR(14, 52, 6, 12, k.i) + eR(80, 52, 6, 12, k.i)
+  + [64, 71, 78].map((y) => eR(12, y, 10, 6, k.i) + eR(78, y, 10, 6, k.i) + eS("M12 " + y + " h10 M78 " + y + " h10", k.a, 0.8)).join("")
+  + eE(46, 72, 2.6, 1.6, k.a) + eE(54, 72, 2.6, 1.6, k.a));
+eG("hyena", "a hyena under the moon", (k) =>
+  eGround(k, 86) + eC(76, 22, 8, k.l) + eCs(76, 22, 8, k.i, 1)
+  + eP("M16 82 L18 62 Q20 50 34 46 Q48 42 60 40 Q66 36 72 38 L78 44 L76 50 L70 52 Q66 60 62 64 L62 82 L56 82 L56 66 L40 66 L30 82 L24 82 L28 66 Q22 70 22 82Z", k.i)
+  + eP("M64 38 L66 30 L70 36Z M70 38 L74 32 L74 40Z", k.i) + eC(72, 42, 1.2, k.a)
+  + eS("M30 50 v-4 M38 48 v-4 M46 46 v-4", k.a, 1.4) + eS("M18 64 Q8 60 8 70", k.i, 2.4));
+eG("smallprints", "small backward-pointing footprints on the forest floor", (k) =>
+  eP("M6 96 L10 10 L16 10 L18 96Z M84 96 L86 14 L92 14 L94 96Z", k.i, 0.75)
+  + eP("M18 30 Q30 22 40 30 Q30 30 18 36Z M84 40 Q70 32 60 40 Q72 40 84 46Z", k.i, 0.7)
+  + eFoot(38, 84, 1.2, k.i, 180) + eFoot(54, 70, 1.2, k.i, 170) + eFoot(42, 56, 1.1, k.i, 190) + eFoot(58, 42, 1, k.i, 175));
+eG("rivermonster", "a great humped back breaking a forest river among reeds", (k) =>
+  eWaves(70, k.a, 1.4, 0.7) + eWaves(82, k.a, 1.2, 0.5)
+  + eP("M24 68 Q34 46 50 48 Q62 50 66 64Z M64 64 Q70 54 76 50 Q80 34 88 30 Q92 32 90 38 Q86 44 82 54 Q78 62 76 66Z", k.i)
+  + eS("M6 96 L8 50 M12 96 L16 56 M90 96 L92 58", k.i, 1.6) + eP("M8 50 l-3 -8 l6 4Z M16 56 l0 -9 l4 6Z M92 58 l-2 -9 l5 6Z", k.i));
+eG("dhow", "a lateen-sailed dhow sailing up into the stars", (k) =>
+  eWaves(82, k.a, 1.4, 0.6)
+  + eP("M18 70 L84 66 L74 78 L28 78Z", k.i) + eS("M48 70 L56 16", k.i, 2)
+  + eP("M56 16 Q86 40 82 64 L40 66 Q60 44 56 16Z", k.i)
+  + [[14, 20], [26, 12], [20, 40], [86, 14], [74, 30], [36, 30]].map((p) => eStar(p[0], p[1], 2.8, 4, k.a)).join(""));
+eG("mantis", "a praying mantis poised on a stem", (k) =>
+  eS("M10 96 Q30 70 46 76 Q64 82 90 60", k.i, 3)
+  + eP("M30 74 Q40 54 52 46 Q56 44 58 48 Q50 56 40 76Z", k.i)
+  + eP("M52 46 L56 30 Q58 24 64 24 L66 28 L60 32 L58 46Z", k.i)
+  + eS("M56 50 L70 44 L64 34 M54 52 L70 54 L66 40", k.i, 2.4)
+  + eS("M62 24 Q66 12 74 10 M64 24 Q72 16 80 18", k.i, 1)
+  + eC(63, 26, 1.2, k.a) + eS("M38 72 L30 86 M44 70 L42 86", k.i, 1.6));
+eG("lion", "a maned lion standing on the savanna", (k) =>
+  eGround(k, 86)
+  + eP("M20 84 L22 60 Q24 50 40 50 L60 50 Q66 46 68 50 L72 62 L70 84 L64 84 L64 66 L44 66 L36 84 L30 84 L32 66 Q26 70 26 84Z", k.i)
+  + eC(68, 44, 13, k.i) + eE(74, 46, 7, 8, k.i) + eC(77, 42, 1.4, k.a)
+  + eS("M22 62 Q8 58 8 70 Q8 74 12 74", k.i, 2.4) + eS("M58 34 Q56 46 60 56 M64 32 Q60 46 62 58", k.a, 1, 0.7)
+  + eTree(14, 50, 30, k.i, 0.35));
+eG("hungryground", "the ground opening like a jagged mouth beneath a lone tree", (k) => {
+  let s = eP("M0 50 Q50 42 100 50 V100 H0Z", k.i, 0.55) + eE(50, 74, 34, 14, k.i);
+  for (let i = 0; i < 9; i++) { const x = 22 + i * 7; s += eP("M" + (x - 3) + " " + (62 + Math.abs(4 - i) * 0.9) + " L" + x + " " + (69 + Math.abs(4 - i) * 0.6) + " L" + (x + 3) + " " + (62 + Math.abs(4 - i) * 0.9) + "Z", k.f); }
+  return s + eS("M14 70 l-8 4 M86 70 l8 4 M30 88 l-6 6 M70 88 l6 6", k.i, 1.6, 0.7)
+    + eP("M78 48 L79 24 L81 24 L82 48Z", k.i) + eE(80, 20, 14, 6, k.i) + eC(24, 22, 8, k.a); });
+eG("cattle", "a long-horned zebu descending from the sky among stars", (k) =>
+  eP("M0 90 Q50 82 100 90 V100 H0Z", k.i, 0.5)
+  + eP("M18 76 L20 58 Q22 48 34 46 Q40 38 48 44 L66 44 Q72 44 74 50 L74 76 L68 76 L68 62 L42 62 L34 76 L28 76 L30 62 Q24 64 24 76Z", k.i)
+  + eP("M70 46 Q74 40 80 42 L88 50 Q90 56 86 58 L80 58 Q76 56 72 54Z", k.i)
+  + eS("M78 42 Q76 30 66 26 M80 42 Q88 30 96 32", k.i, 2.8)
+  + eS("M18 60 Q10 62 10 72", k.i, 2) + eC(81, 47, 1.1, k.a)
+  + [[16, 22], [34, 14], [56, 18], [10, 44], [48, 30]].map((p) => eStar(p[0], p[1], 2.8, 4, k.a)).join(""));
+eG("donkey", "a loaded donkey on the road with a papyrus scroll above", (k) =>
+  eGround(k, 88)
+  + eP("M24 84 L26 64 Q28 56 40 56 L60 56 Q66 50 66 42 L72 36 L76 30 L78 38 L82 40 L84 50 L76 52 L72 62 L70 84 L64 84 L64 68 L44 68 L36 84 L30 84 L32 68 Q28 72 28 84Z", k.i)
+  + eR(36, 46, 22, 10, k.i) + eS("M36 51 h22", k.a, 1)
+  + eR(26, 12, 48, 14, k.l) + eS("M26 12 h48 v14 h-48Z", k.i, 1.2) + eS("M32 17 h36 M32 21 h28", k.i, 1, 0.6) + eE(26, 19, 3, 7, k.i));
+eG("saints", "hyenas resting by a hillside monastery", (k) =>
+  eP("M0 70 Q30 40 60 46 Q80 50 100 40 V100 H0Z", k.i, 0.5)
+  + eR(60, 30, 18, 16, k.i) + eP("M58 30 L69 20 L80 30Z", k.i)
+  + eP("M14 88 L16 76 Q18 70 28 68 L40 66 Q44 62 48 64 L50 70 L46 72 Q44 78 42 80 L42 88 L38 88 L38 80 L28 80 L24 88 L20 88 L22 80 Q18 82 18 88Z", k.i)
+  + eP("M54 90 L56 80 Q58 74 66 73 L76 72 Q80 68 84 70 L86 76 L82 78 Q80 82 78 84 L78 90 L74 90 L74 84 L66 84 L62 90 L58 90 L60 84 Q56 86 56 90Z", k.i)
+  + eC(46, 68, 1, k.a) + eC(82, 74, 1, k.a));
+
+// ---- Oceania ----
+eG("rainbowserpent", "a rainbow serpent arching over a waterhole", (k) =>
+  eP("M0 76 Q50 66 100 76 V100 H0Z", k.i, 0.6) + eE(78, 84, 16, 5, k.l, 0.6)
+  + eS("M12 84 Q14 30 50 26 Q86 30 80 78", k.i, 10) + eS("M12 84 Q14 30 50 26 Q86 30 80 78", k.a, 3)
+  + eE(80, 80, 6, 4.5, k.i) + eC(82, 79, 1.2, k.a));
+eG("sevenstars", "seven sister stars fleeing a bright pursuing star", (k) =>
+  eP("M0 84 Q50 76 100 84 V100 H0Z", k.i, 0.6)
+  + [[34, 30], [44, 22], [54, 28], [46, 36], [58, 40], [38, 42], [64, 30]].map((p) => eStar(p[0], p[1], 4.5, 4, k.i)).join("")
+  + eStar(80, 62, 7, 4, k.a) + eS("M76 66 Q60 70 42 66", k.a, 1, 0.6));
+eG("fishhook", "a great fishhook hauling a fish-shaped island from the sea", (k) =>
+  eWaves(76, k.a, 1.4, 0.7) + eWaves(88, k.a, 1.2, 0.5)
+  + eP("M10 72 Q24 54 50 58 Q70 60 82 52 L90 46 L88 58 L94 66 L82 64 Q68 74 50 74 Q26 76 10 72Z", k.i)
+  + eS("M30 60 L34 54 L38 60 M44 58 L48 50 L52 58", k.i, 2)
+  + eS("M50 6 V30 Q50 46 38 46 Q28 46 28 36 L34 38", k.i, 4) + eS("M50 6 V0", k.a, 1.4));
+eG("skyearth", "a tree pushing the sky apart from the earth", (k) =>
+  eP("M0 0 H100 V26 Q50 36 0 26Z", k.i)
+  + eP("M0 100 V78 Q50 68 100 78 V100Z", k.i)
+  + eP("M46 76 L48 48 L52 48 L54 76Z", k.i) + eS("M50 50 L34 32 M50 50 L66 32 M50 52 L50 30", k.i, 3)
+  + eS("M10 52 h12 M78 52 h12 M16 44 h6 M80 60 h6", k.a, 1.6));
+eG("flounder", "a flounder with both eyes on one side", (k) =>
+  eWaves(84, k.a, 1.4, 0.6)
+  + eP("M14 50 Q30 26 60 32 Q78 36 84 50 L96 38 L94 50 L96 62 L84 52 Q78 66 60 70 Q30 74 14 50Z", k.i)
+  + eC(30, 44, 2.6, k.a) + eC(36, 40, 2.6, k.a)
+  + eS("M22 58 Q48 64 76 54", k.a, 1, 0.6));
+eG("volcano", "a volcano pouring lava beside a snow peak", (k) =>
+  eP("M50 96 L78 30 L100 96Z", k.i, 0.5) + eP("M72 44 L78 30 L84 44Z", k.l)
+  + eP("M0 96 L28 40 L42 40 L70 96Z", k.i)
+  + eP("M30 40 Q34 60 30 70 Q40 62 38 40Z M40 40 Q48 56 52 80 Q44 66 38 40Z", k.a)
+  + eP("M30 38 Q24 26 32 18 Q34 26 38 22 Q40 30 42 38Z", k.a, 0.8));
+eG("banyan", "a banyan tree with hanging roots and leaves", (k) =>
+  eE(50, 30, 42, 20, k.i)
+  + eR(44, 40, 12, 56, k.i)
+  + eS("M18 40 V90 M26 42 V96 M74 42 V96 M82 40 V90 M34 44 V80 M66 44 V84", k.i, 1.6)
+  + [[24, 22], [40, 14], [60, 16], [76, 24], [50, 28], [32, 34], [68, 34]].map((p) => eE(p[0], p[1], 4, 2.4, k.a, 0.8)).join("")
+  + eS("M0 96 Q50 88 100 96", k.i, 3, 0.6));
+eG("pig", "a tusked pig standing in front of a feast house", (k) =>
+  eP("M60 60 L60 28 L80 14 L100 28 V60Z", k.i, 0.45)
+  + eGround(k, 86)
+  + eP("M16 80 L18 66 Q16 52 36 50 L60 50 Q70 50 74 58 L84 60 L84 68 L74 70 L72 80 L66 80 L64 72 L32 72 L28 80 L22 80 L22 72 Q16 74 16 80Z", k.i)
+  + eS("M78 66 Q80 74 74 74 Q70 72 74 68", k.l, 2) + eP("M62 50 L66 42 L68 52Z", k.i)
+  + eS("M16 62 q-8 -2 -6 -8 q4 -2 4 2", k.i, 1.8) + eC(74, 56, 1.2, k.a));
+eG("yams", "long yams stacked for an exchange with a pig beside them", (k) =>
+  eGround(k, 88)
+  + [0, 1, 2, 3].map((i) => eE(40, 82 - i * 9, 30 - i * 4, 4.5, k.i)).join("")
+  + eS("M14 82 Q40 78 66 82 M18 73 Q40 69 62 73", k.a, 1, 0.6)
+  + eP("M66 86 L67 78 Q66 70 76 70 L88 70 Q94 70 96 76 L96 86 L92 86 L91 80 L74 80 L72 86Z", k.i));
+eG("deeppool", "a deep spiralling pool beneath a cliff", (k) =>
+  eP("M0 0 H30 Q24 30 34 52 Q20 56 0 54Z M100 0 H76 Q84 30 70 54 Q84 58 100 56Z", k.i, 0.7)
+  + eE(50, 70, 44, 22, k.i)
+  + eS("M50 70 m-4 0 a4 3 0 1 1 4 3 a9 6 0 1 1 -9 -6 a16 11 0 1 1 16 11 a24 15 0 1 1 -24 -15", k.a, 1.8)
+  + eC(72, 64, 1.4, k.a, 0.8));
+eG("basaltcity", "stacked basalt-log walls of an island city", (k) =>
+  eWaves(86, k.a, 1.4, 0.7) + eWaves(94, k.a, 1.2, 0.5)
+  + eP("M6 80 Q50 72 94 80 L94 84 L6 84Z", k.i, 0.6)
+  + [0, 1, 2, 3, 4, 5].map((r) => r % 2
+    ? eR(22, 70 - r * 8, 56, 5, k.i) + eS("M22 " + (72.5 - r * 8) + " h56", k.f, 0.8, 0.5)
+    : [0, 1, 2, 3, 4, 5, 6].map((c) => eE(26 + c * 8, 72.5 - r * 8, 3.4, 2.6, k.i)).join("")).join("")
+  + eR(40, 66, 20, 12, k.f, 0.4));
+eG("swanchild", "a swan in flight carrying a child to safety", (k) =>
+  eP("M10 40 Q30 20 52 38 Q70 22 94 24 Q76 34 66 46 Q74 48 84 54 Q60 58 46 52 Q34 58 20 56 Q28 50 30 46 Q20 46 10 40Z", k.l) + eS("M10 40 Q30 20 52 38 Q70 22 94 24 Q76 34 66 46 Q74 48 84 54 Q60 58 46 52 Q34 58 20 56 Q28 50 30 46 Q20 46 10 40Z", k.i, 1.4)
+  + eS("M20 56 Q12 58 6 64", k.i, 2) + eC(50, 36, 4, k.i) + eP("M46 40 L54 40 L56 48 L44 48Z", k.i)
+  + eP("M0 86 Q50 76 100 86 V100 H0Z", k.i, 0.55));
+eG("sunrope", "the sun caught in ropes and hauled down", (k) =>
+  eC(50, 42, 18, k.a) + [0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = i * Math.PI / 4; return eS("M" + (50 + 22 * Math.cos(a)).toFixed(1) + " " + (42 + 22 * Math.sin(a)).toFixed(1) + " L" + (50 + 30 * Math.cos(a)).toFixed(1) + " " + (42 + 30 * Math.sin(a)).toFixed(1), k.a, 2.4); }).join("")
+  + eCs(50, 42, 19, k.i, 3)
+  + eS("M34 54 Q24 74 10 92 M66 54 Q76 74 90 92 M50 61 V96", k.i, 3)
+  + eP("M0 92 Q50 84 100 92 V100 H0Z", k.i, 0.6));
+eG("fantail", "a fantail bird with its tail spread at dusk", (k) =>
+  eC(50, 80, 26, k.a, 0.5) + eP("M0 80 Q50 72 100 80 V100 H0Z", k.i, 0.6)
+  + eS("M20 52 Q46 54 66 44", k.i, 2.4)
+  + eE(48, 40, 10, 7, k.i) + eC(56, 34, 5, k.i) + eP("M60 33 L66 34 L60 36Z", k.i) + eC(57, 33, 1.1, k.a) + eS("M53 30 q3 -2 6 0", k.l, 1)
+  + eP("M40 42 Q20 30 16 14 Q26 22 30 18 Q30 28 38 26 Q36 34 44 36Z", k.i));
+eG("kavabowl", "a many-legged kava bowl with a coconut cup and cord", (k) =>
+  eP("M14 52 Q16 72 50 74 Q84 72 86 52Z", k.i) + eE(50, 52, 36, 7, k.i) + eE(50, 52, 32, 5, k.a, 0.75)
+  + eS("M22 66 L16 86 M36 72 L32 90 M64 72 L68 90 M78 66 L84 86", k.i, 4)
+  + eS("M86 54 Q96 60 92 72 Q88 80 94 88", k.a, 1.6)
+  + eP("M30 30 Q30 40 40 40 Q50 40 50 30Z", k.i) + eS("M30 30 h20", k.a, 1));
+eG("fishpond", "a stone-walled fishpond built in one night under the moon", (k) => {
+  let s = eP("M0 46 Q50 38 100 46 V100 H0Z", k.i, 0.35) + eE(50, 72, 42, 18, k.i) + eE(50, 72, 34, 12, k.a, 0.55) + eWaves(72, k.f, 1, 0.5);
+  for (let i = 0; i < 18; i++) { const a = i * Math.PI / 9; s += eE((50 + 38 * Math.cos(a)).toFixed(1), (72 + 15 * Math.sin(a)).toFixed(1), 3.4, 2.2, k.f, 0.45); }
+  return s + eC(76, 22, 8, k.l) + eCs(76, 22, 8, k.i, 1) + eP("M40 70 Q46 66 52 70 L56 67 L56 73 L52 70 Q46 74 40 70Z", k.i); });
+eG("plane", "a small propeller plane over an island airstrip", (k) =>
+  eP("M0 76 Q50 66 100 76 V100 H0Z", k.i, 0.55) + eR(20, 80, 60, 3, k.a, 0.7)
+  + eS("M82 76 Q82 60 88 50", k.i, 2) + eP("M88 50 q-10 -2 -14 4 q8 -4 14 -2 q-2 -8 -10 -8 q8 2 10 8 q6 -6 12 -4 q-8 0 -12 4Z", k.i)
+  + eP("M16 36 L70 34 Q78 34 80 38 Q78 42 70 42 L16 40Z", k.i) + eP("M34 36 L44 18 L52 18 L48 36Z M36 40 L46 54 L52 54 L48 40Z", k.i)
+  + eP("M18 36 L14 28 L20 28 L26 36Z", k.i) + eS("M82 32 V46", k.i, 1.6));
+eG("staff", "a thin peace staff standing on a windy coast", (k) =>
+  eP("M0 72 Q30 58 60 68 Q80 74 100 68 V100 H0Z", k.i, 0.75) + eWaves(86, k.a, 1.6, 0.8)
+  + eP("M38 74 Q40 66 50 66 Q60 66 62 74Z", k.i)
+  + eS("M50 14 V68", k.i, 3.2) + eE(50, 14, 2.6, 3.6, k.i)
+  + eP("M14 34 Q24 26 34 32 Q44 26 54 30 Q44 30 34 36 Q24 32 14 34Z M62 22 Q72 16 80 20 Q88 16 96 20 Q88 22 80 24 Q72 20 62 22Z", k.i)
+  + eS("M8 52 Q22 46 34 52 M66 48 Q80 42 94 48", k.a, 1.4, 0.8));
+eG("canoe", "a double-hulled voyaging canoe under a crab-claw sail", (k) =>
+  eWaves(80, k.a, 1.4, 0.7) + eWaves(90, k.a, 1.2, 0.5)
+  + eP("M10 70 Q50 78 90 70 L84 76 Q50 82 16 76Z", k.i) + eR(18, 64, 64, 4, k.i)
+  + eS("M50 64 L44 14", k.i, 2) + eP("M44 14 Q20 30 26 60 Q36 44 50 62 Q62 40 76 20 Q58 26 44 14Z", k.i)
+  + eStar(84, 18, 4, 4, k.a));
+
+// ---- The Americas ----
+eG("featheredserpent", "a feathered serpent with plumes along its neck", (k) =>
+  eS("M10 86 Q24 60 44 74 Q62 88 70 64 Q74 48 62 40", k.i, 8)
+  + eP("M54 42 Q54 28 68 26 L84 30 L76 36 L86 38 Q76 48 60 46Z", k.i) + eC(70, 32, 1.6, k.a)
+  + eP("M56 40 Q40 26 46 8 Q50 22 58 30Z M62 36 Q56 18 66 6 Q66 20 66 30Z M50 52 Q32 44 30 28 Q40 40 52 46Z", k.a)
+  + eP("M20 76 Q8 66 10 52 Q16 64 24 70Z M38 72 Q30 58 36 46 Q38 60 42 68Z", k.a, 0.8));
+eG("serpentraft", "a raft of serpents sailing east toward the rising sun", (k) =>
+  eC(78, 50, 14, k.a) + eP("M0 58 H100 V100 H0Z", k.i, 0.55) + eWaves(70, k.a, 1.4, 0.6)
+  + eS("M14 62 Q30 66 46 62 Q56 58 64 60", k.i, 5) + eS("M16 70 Q32 74 48 70 Q58 66 66 68", k.i, 5)
+  + eE(66, 58, 4, 3, k.i) + eE(68, 66, 4, 3, k.i)
+  + eP("M24 60 L26 50 L30 60Z M38 60 L40 48 L44 60Z", k.a));
+eG("thunderbird", "a great thunderbird with lightning beneath its wings", (k) =>
+  eP("M50 40 Q30 22 4 26 Q16 32 18 36 Q8 36 6 42 Q20 42 26 46 Q18 50 18 54 Q34 52 46 54Z", k.i)
+  + eP("M50 40 Q70 22 96 26 Q84 32 82 36 Q92 36 94 42 Q80 42 74 46 Q82 50 82 54 Q66 52 54 54Z", k.i)
+  + eE(50, 52, 8, 13, k.i) + eC(50, 34, 6.5, k.i) + eP("M50 38 L56 42 L50 44Z", k.a) + eC(51, 32, 1.3, k.a)
+  + eP("M44 64 L50 82 L56 64Z", k.i)
+  + eP("M20 56 L14 70 L20 70 L14 84 L28 64 L22 64 L28 56Z M80 56 L74 70 L80 70 L74 84 L88 64 L82 64 L88 56Z", k.a));
+eG("raven", "a raven in flight carrying a ball of light in its beak", (k) =>
+  eC(82, 46, 7, k.a) + [0, 1, 2, 3, 4, 5].map((i) => { const a = i * Math.PI / 3; return eS("M" + (82 + 10 * Math.cos(a)).toFixed(1) + " " + (46 + 10 * Math.sin(a)).toFixed(1) + " L" + (82 + 15 * Math.cos(a)).toFixed(1) + " " + (46 + 15 * Math.sin(a)).toFixed(1), k.a, 1.6); }).join("")
+  + eP("M18 58 Q30 50 46 50 L62 46 Q70 44 74 46 L78 48 L72 50 Q66 54 58 56 L46 62 Q34 66 22 72 L26 64Z", k.i)
+  + eP("M44 52 Q36 30 16 18 Q26 20 30 16 Q34 24 40 22 Q44 32 52 32 Q54 42 56 50Z", k.i)
+  + eP("M48 58 Q46 74 32 86 Q44 84 48 80 Q52 84 58 80 Q60 70 58 56Z", k.i, 0.8)
+  + eP("M22 72 L8 80 L12 72 L4 70 L18 64Z", k.i) + eC(70, 47, 1.2, k.a));
+eG("winterforest", "snow-laden pines under a cold winter moon", (k) =>
+  eC(70, 22, 9, k.l) + eCs(70, 22, 9, k.i, 1)
+  + ePine(16, 90, 56, k.i) + ePine(36, 92, 44, k.i, 0.8) + ePine(64, 94, 50, k.i) + ePine(86, 92, 40, k.i, 0.8)
+  + eP("M0 88 Q50 80 100 88 V100 H0Z", k.l, 0.9)
+  + eS("M10 46 l4 -2 M30 60 l4 -2 M60 54 l4 -2", k.l, 1.6));
+eG("peacetree", "a great white pine with roots spreading in four directions and an eagle at its top", (k) =>
+  ePine(50, 76, 66, k.i)
+  + eS("M50 76 Q30 80 4 80 M50 76 Q70 80 96 80 M50 76 Q40 86 30 96 M50 76 Q60 86 70 96", k.a, 3)
+  + eP("M44 12 Q50 6 56 12 L62 10 L56 16 L44 16 L38 10Z", k.i) + eC(50, 9, 1, k.a));
+eG("raincloud", "terraced rain clouds over growing corn", (k) =>
+  eP("M14 40 V32 H24 V24 H36 V16 H64 V24 H76 V32 H86 V40Z", k.i)
+  + eS("M26 46 V60 M38 46 V66 M50 46 V60 M62 46 V66 M74 46 V60", k.a, 1.6)
+  + eS("M30 96 V72 M50 96 V68 M70 96 V72", k.i, 2.4)
+  + eP("M30 82 Q22 76 18 80 Q24 82 30 86Z M30 78 Q38 72 42 76 Q36 78 30 82Z M50 78 Q42 72 38 76 Q44 78 50 82Z M50 74 Q58 68 62 72 Q56 74 50 78Z M70 82 Q78 76 82 80 Q76 82 70 86Z", k.i)
+  + eE(50, 66, 3, 6, k.a));
+eG("goldraft", "a reed raft carrying a gilded figure across a mountain lake", (k) =>
+  eP("M0 64 L20 40 L34 50 L50 30 L68 52 L80 42 L100 64Z", k.i, 0.5)
+  + eP("M0 64 H100 V100 H0Z", k.i, 0.35) + eWaves(84, k.a, 1.2, 0.5)
+  + eP("M18 70 L82 70 L76 78 L24 78Z", k.i) + eS("M26 74 h48", k.a, 1)
+  + eC(50, 52, 5, k.a) + eP("M44 58 L56 58 L58 70 L42 70Z", k.a)
+  + eC(34, 62, 3, k.i) + eR(31, 64, 6, 6, k.i) + eC(66, 62, 3, k.i) + eR(63, 64, 6, 6, k.i)
+  + [[46, 44], [56, 42], [52, 38], [40, 48]].map((p) => eC(p[0], p[1], 1, k.a)).join(""));
+eG("giantprint", "a giant footprint among tall cedars", (k) =>
+  ePine(14, 96, 80, k.i, 0.8) + ePine(86, 96, 76, k.i, 0.8) + ePine(28, 96, 50, k.i, 0.5)
+  + eFoot(54, 62, 3.4, k.i, 8));
+eG("skyllama", "a dark-cloud llama in the Milky Way with two bright stars for eyes", (k) =>
+  eS("M0 70 Q50 30 100 20", k.l, 22, 0.35)
+  + eP("M22 80 L24 62 Q24 54 34 52 L56 52 Q60 48 60 40 L62 22 Q62 18 66 18 L70 16 L72 22 L74 24 L72 30 L68 32 L68 54 Q68 60 66 64 L66 80 L62 80 L60 66 L36 66 L32 80 L28 80 L28 66 Q26 68 26 80Z", k.i)
+  + eStar(76, 22, 3.4, 4, k.a) + eStar(84, 26, 2.8, 4, k.a)
+  + [[12, 30], [30, 20], [46, 12], [90, 50], [14, 54]].map((p) => eStar(p[0], p[1], 2, 4, k.a)).join(""));
+eG("worldtree", "a ceiba world tree with buttress roots and spreading branches", (k) =>
+  eP("M43 96 Q46 72 46 44 L54 44 Q54 72 57 96Z", k.i)
+  + eP("M26 96 Q38 90 44 76 L46 96Z M74 96 Q62 90 56 76 L54 96Z M36 96 Q42 90 45 84 L46 96Z M64 96 Q58 90 55 84 L54 96Z", k.i)
+  + eS("M50 46 Q38 34 20 32 M50 46 Q62 34 80 32 M50 40 Q44 26 34 18 M50 40 Q56 26 66 18 M50 42 V12", k.i, 3)
+  + eE(22, 28, 14, 6, k.i) + eE(78, 28, 14, 6, k.i) + eE(36, 16, 12, 5, k.i) + eE(64, 16, 12, 5, k.i) + eE(50, 10, 10, 5, k.i)
+  + eS("M0 96 Q50 88 100 96", k.i, 3, 0.5) + eC(18, 70, 1.6, k.a) + eC(82, 66, 1.6, k.a) + eC(50, 2, 2, k.a));
+eG("seamother", "a whale, seal and fish beneath the sea ice", (k) =>
+  eP("M0 0 H100 V22 L84 26 L70 20 L52 26 L36 20 L18 26 L0 20Z", k.l, 0.9)
+  + eP("M14 50 Q30 38 56 42 Q72 44 78 50 L90 40 L88 52 L94 62 L80 56 Q70 64 50 62 Q28 62 14 50Z", k.i) + eC(26, 48, 1.4, k.a)
+  + eP("M62 78 Q70 70 80 72 Q88 74 90 80 Q80 84 70 84 Q64 84 62 78Z", k.i) + eC(84, 76, 1, k.a)
+  + eP("M16 80 Q24 74 34 78 L40 74 L40 84 L34 80 Q24 86 16 80Z", k.i));
+eG("nightbird", "a small night bird whistling from a branch", (k) =>
+  eC(74, 24, 8, k.l) + eCs(74, 24, 8, k.i, 1)
+  + eS("M6 70 Q40 62 90 70", k.i, 3)
+  + eE(42, 56, 10, 8, k.i) + eC(50, 48, 5.5, k.i) + eP("M55 47 L62 49 L55 51Z", k.i) + eC(51, 47, 1.1, k.a)
+  + eP("M34 58 Q24 64 18 74 Q30 68 38 64Z", k.i)
+  + eS("M64 40 q4 -4 8 0 M68 34 q5 -5 10 0", k.a, 1.4));
+eG("pampaswind", "pampas grass bending under the wind on an open plain", (k) =>
+  eP("M0 84 Q50 78 100 84 V100 H0Z", k.i, 0.6)
+  + [14, 26, 38, 50, 62, 74, 86].map((x, i) => eS("M" + x + " 86 Q" + (x + 4) + " 60 " + (x + 16) + " " + (44 + (i % 3) * 6), k.i, 2) + eE(x + 15, 42 + (i % 3) * 6, 3, 7, k.i, 0.85)).join("")
+  + eS("M4 24 Q30 16 54 24 Q74 30 96 22 M10 36 Q30 30 50 36", k.a, 1.6));
+eG("chunkey", "a chunkey stone rolling between two thrown poles before an earthen mound", (k) =>
+  eP("M10 70 L24 40 L76 40 L90 70Z", k.i, 0.5) + eC(50, 26, 9, k.a, 0.8)
+  + eP("M0 70 Q50 64 100 70 V100 H0Z", k.i, 0.35)
+  + eC(50, 80, 9, k.i) + eCs(50, 80, 4, k.a, 1.6)
+  + eS("M10 92 L40 70 M90 92 L60 70", k.i, 2.6));
+eG("lakesun", "the sun rising over a high lake with an island", (k) =>
+  eC(50, 54, 14, k.a) + [0, 1, 2, 3, 4, 5, 6].map((i) => { const a = Math.PI + i * Math.PI / 6; return eS("M" + (50 + 18 * Math.cos(a)).toFixed(1) + " " + (54 + 18 * Math.sin(a)).toFixed(1) + " L" + (50 + 26 * Math.cos(a)).toFixed(1) + " " + (54 + 26 * Math.sin(a)).toFixed(1), k.a, 2); }).join("")
+  + eP("M0 58 L16 40 L28 50 L40 36 L48 58Z M60 58 L72 38 L84 48 L100 34 V58Z", k.i, 0.6)
+  + eP("M0 58 H100 V100 H0Z", k.i) + eWaves(70, k.a, 1.4, 0.7) + eWaves(82, k.a, 1.2, 0.5)
+  + eP("M30 64 Q40 58 52 64Z", k.f, 0.5));
+eG("wolf", "a wolf howling under bands of aurora", (k) =>
+  eS("M0 26 Q30 10 54 22 Q78 34 100 16", k.a, 4, 0.5) + eS("M0 38 Q34 24 60 34 Q80 42 100 30", k.a, 2.6, 0.35)
+  + eP("M0 86 Q50 78 100 86 V100 H0Z", k.l, 0.9)
+  + eP("M22 86 L26 70 Q28 60 40 58 L52 56 L60 42 L58 32 L66 40 L70 36 L70 44 Q72 50 68 56 L64 62 L62 86 L56 86 L56 70 L40 70 L34 86 L28 86 L30 72 Q22 74 22 86Z", k.i)
+  + eS("M26 70 Q12 68 10 80", k.i, 3));
+eG("buffalo", "a white buffalo calf standing on the prairie", (k) =>
+  eC(78, 30, 10, k.a, 0.75) + eP("M0 80 Q50 72 100 80 V100 H0Z", k.i, 0.6)
+  + eP("M20 78 L22 62 Q20 48 34 44 Q44 36 56 42 L64 46 Q74 46 76 56 L74 62 L68 62 L66 78 L60 78 L60 66 L38 66 L32 78 L26 78 L28 66 Q24 68 24 78Z", k.l)
+  + eS("M20 78 L22 62 Q20 48 34 44 Q44 36 56 42 L64 46 Q74 46 76 56 L74 62 L68 62 L66 78 L60 78 L60 66 L38 66 L32 78 L26 78 L28 66 Q24 68 24 78Z", k.i, 1.6)
+  + eS("M66 48 q2 -6 6 -6", k.i, 1.6) + eC(70, 52, 1.2, k.i));
+eG("backwardfeet", "backward-pointing footprints leading into the forest", (k) =>
+  eP("M8 96 L12 14 L18 14 L20 96Z M80 96 L84 10 L90 10 L92 96Z", k.i, 0.8)
+  + eE(15, 18, 14, 10, k.i, 0.7) + eE(87, 14, 14, 10, k.i, 0.7)
+  + eP("M44 40 Q40 30 46 22 Q48 30 52 26 Q54 34 52 40Z", k.a)
+  + eFoot(40, 84, 1.3, k.i, 180) + eFoot(58, 72, 1.3, k.i, 170) + eFoot(42, 60, 1.2, k.i, 190) + eFoot(56, 48, 1.1, k.i, 175));
+eG("sobek", "a crocodile beneath a sun disk on the Nile", (k) =>
+  eCroc(k, false) + eC(70, 30, 10, k.a) + eS("M60 30 Q70 46 80 30", k.i, 1.6, 0.6));
+eG("barque", "a solar barque on the night river above a coiled serpent", (k) =>
+  eC(50, 30, 10, k.a)
+  + eP("M10 50 Q16 60 50 60 Q84 60 90 50 Q92 44 86 42 Q86 50 50 52 Q14 50 14 42 Q8 44 10 50Z", k.i)
+  + eR(40, 40, 20, 10, k.i)
+  + eS("M74 18 L56 72", k.i, 2)
+  + eS("M8 82 Q20 70 34 80 Q48 90 62 78 Q76 66 92 78", k.i, 6) + eE(92, 76, 5, 4, k.i) + eC(93, 75, 1, k.a)
+  + eWaves(94, k.a, 1.2, 0.5));
+eG("pumpkin", "a pumpkin split open with gold spilling out", (k) =>
+  eGround(k, 88)
+  + eP("M20 64 Q20 40 46 40 L52 40 Q80 40 80 64 Q80 86 50 86 Q20 86 20 64Z", k.i)
+  + eS("M36 44 Q30 64 36 84 M50 40 V86 M64 44 Q70 64 64 84", k.f, 1.4, 0.5)
+  + eP("M46 40 Q46 30 52 26 L56 28 Q52 32 52 40Z", k.i) + eP("M54 30 Q66 22 72 30 Q62 30 56 34Z", k.i)
+  + [[84, 82], [90, 76], [80, 76], [88, 88], [76, 88], [94, 84]].map((p) => eC(p[0], p[1], 3, k.a) + eCs(p[0], p[1], 3, k.i, 0.6)).join(""));
+
+
+function emblemHash(s) { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+function emblemAlt(m) {
+  const st = ESTYLE[m.frame] || ESTYLE.woodcut;
+  return "Emblem for " + m.name + ": " + (EA[m.scene] || "a mythic scene") + ", on " + st.label.charAt(0).toLowerCase() + st.label.slice(1);
 }
 function emblemSVG(m) {
-  const uid = "g" + Math.random().toString(36).slice(2, 8);
-  const tint = m.tint;
-  // ---- culture-specific backdrop texture (behind the night sky wash) ----
-  function backdrop(style, c1, c2) {
-    const t = [];
-    if (style === "batik") {
-      // isen batik flowing dots + parang diagonal
-      for (let y = 14; y < 130; y += 22) for (let x = 8; x < 160; x += 20) {
-        t.push('<circle cx="' + (x + (y % 44 === 14 ? 10 : 0)) + '" cy="' + y + '" r="1.6" fill="' + c2 + '" opacity="0.14"/>');
-        t.push('<path d="M' + x + ' ' + (y + 8) + ' q5 -6 10 0" stroke="' + c1 + '" stroke-width="0.8" fill="none" opacity="0.12"/>');
-      }
-    } else if (style === "meander") {
-      // black-figure pottery: terracotta horizontal bands + fine key rows
-      t.push('<rect x="0" y="18" width="160" height="2" fill="' + c2 + '" opacity="0.25"/>');
-      t.push('<rect x="0" y="110" width="160" height="2" fill="' + c2 + '" opacity="0.25"/>');
-      for (let x = 2; x < 160; x += 16) { t.push('<path d="M' + x + ' 24 h8 v4 h-4" stroke="' + c2 + '" stroke-width="0.8" fill="none" opacity="0.2"/><path d="M' + x + ' 104 h8 v-4 h-4" stroke="' + c2 + '" stroke-width="0.8" fill="none" opacity="0.2"/>'); }
-    } else if (style === "hiero") {
-      // papyrus fibre bands
-      for (let y = 16; y < 130; y += 14) { t.push('<rect x="0" y="' + y + '" width="160" height="1" fill="' + c2 + '" opacity="0.16"/>'); }
-      for (let y = 22; y < 130; y += 28) { for (let x = 6; x < 160; x += 26) { t.push('<path d="M' + x + ' ' + y + ' h14" stroke="' + c1 + '" stroke-width="0.7" opacity="0.15" stroke-dasharray="3 3"/>'); } }
-    } else if (style === "wave") {
-      // ukiyo-e seigaiha field
-      for (let y = 12; y < 130; y += 18) for (let x = 2; x < 160; x += 20) {
-        t.push('<path d="M' + x + ' ' + y + ' a8 8 0 0 1 16 0 M' + (x + 4) + ' ' + y + ' a4 4 0 0 1 8 0" stroke="' + c2 + '" stroke-width="0.9" fill="none" opacity="0.15"/>');
-      }
-    } else if (style === "knot") {
-      // illuminated manuscript interlace + vellum wash
-      t.push('<rect x="0" y="0" width="160" height="130" fill="' + c2 + '" opacity="0.06"/>');
-      for (let y = 12; y < 130; y += 24) for (let x = 4; x < 160; x += 26) {
-        t.push('<path d="M' + x + ' ' + y + ' q7 -9 14 0 q-7 9 -14 0" stroke="' + c2 + '" stroke-width="0.9" fill="none" opacity="0.16"/>');
-      }
-    } else if (style === "greca") {
-      // codex red field with step-fret watermark
-      t.push('<rect x="0" y="0" width="160" height="130" fill="' + c1 + '" opacity="0.10"/>');
-      for (let y = 10; y < 130; y += 26) for (let x = 4; x < 160; x += 24) {
-        t.push('<path d="M' + x + ' ' + y + ' v7 h7 v-4 h-3" stroke="' + c2 + '" stroke-width="0.9" fill="none" opacity="0.18"/>');
-      }
-    } else if (style === "kawung") {
-      // kawung field + javanese parang rows
-      for (let y = 12; y < 130; y += 22) for (let x = 6; x < 160; x += 24) {
-        t.push('<ellipse cx="' + x + '" cy="' + y + '" rx="7" ry="5" fill="none" stroke="' + c2 + '" stroke-width="0.8" opacity="0.15"/>');
-        t.push('<circle cx="' + (x + 12) + '" cy="' + y + '" r="1.2" fill="' + c1 + '" opacity="0.15"/>');
-      }
-    } else if (style === "lotus") {
-      // temple mural wash + lotus bud rows
-      for (let y = 14; y < 130; y += 20) for (let x = 4; x < 160; x += 18) {
-        t.push('<path d="M' + x + ' ' + y + ' q4 -8 8 0 q-4 -3 -8 0" fill="' + c2 + '" opacity="0.12"/>');
-      }
-    } else if (style === "tapa") {
-      // tapa bark texture: bands + chevrons
-      for (let y = 10; y < 130; y += 18) { t.push('<rect x="0" y="' + y + '" width="160" height="1.2" fill="' + c2 + '" opacity="0.14"/>'); }
-      for (let y = 18; y < 130; y += 18) for (let x = 4; x < 160; x += 18) {
-        t.push('<path d="M' + x + ' ' + y + ' l5 6 l5 -6" stroke="' + c1 + '" stroke-width="0.9" fill="none" opacity="0.15"/>');
-      }
-    } else if (style === "adinkra") {
-      // stamped adinkra-like motifs grid
-      for (let y = 16; y < 130; y += 26) for (let x = 8; x < 160; x += 28) {
-        t.push('<circle cx="' + x + '" cy="' + y + '" r="5" fill="none" stroke="' + c2 + '" stroke-width="0.9" opacity="0.16"/>');
-        t.push('<path d="M' + (x - 5) + ' ' + y + ' h10 M' + x + ' ' + (y - 5) + ' v10" stroke="' + c2 + '" stroke-width="0.7" opacity="0.16"/>');
-      }
-    } else if (style === "formline") {
-      // formline ovoids and U-shapes
-      for (let y = 14; y < 130; y += 30) for (let x = 8; x < 160; x += 34) {
-        t.push('<ellipse cx="' + x + '" cy="' + y + '" rx="9" ry="6" fill="none" stroke="' + c2 + '" stroke-width="1.1" opacity="0.17"/>');
-        t.push('<path d="M' + (x + 14) + ' ' + (y + 4) + ' q5 -8 10 0" stroke="' + c1 + '" stroke-width="1" fill="none" opacity="0.17"/>');
-      }
-    } else if (style === "sumie") {
-      // sumi-e ink washes, vertical bamboo hint
-      for (let x = 10; x < 160; x += 34) {
-        t.push('<path d="M' + x + ' 10 q-6 55 4 112" stroke="' + c2 + '" stroke-width="2.4" fill="none" opacity="0.10"/>');
-        t.push('<path d="M' + x + ' 40 q10 4 16 12 M' + (x + 2) + ' 74 q-10 4 -16 10" stroke="' + c2 + '" stroke-width="1.2" fill="none" opacity="0.12"/>');
-      }
-      t.push('<rect x="0" y="0" width="160" height="130" fill="' + c1 + '" opacity="0.05"/>');
-    } else if (style === "sandstone") {
-      // khmer sandstone: carved blocks
-      for (let y = 8; y < 130; y += 20) { t.push('<rect x="0" y="' + y + '" width="160" height="0.8" fill="' + c2 + '" opacity="0.22"/>'); }
-      for (let y = 8; y < 130; y += 40) for (let x = 0; x < 160; x += 22) {
-        t.push('<rect x="' + x + '" y="' + y + '" width="1" height="40" fill="' + c2 + '" opacity="0.18"/>');
-      }
-    } else if (style === "engraving") {
-      // copperplate hatching fields
-      for (let y = 8; y < 130; y += 5) { t.push('<path d="M0 ' + y + ' Q80 ' + (y - 3) + ' 160 ' + y + '" stroke="' + c2 + '" stroke-width="0.4" opacity="0.10" fill="none"/>'); }
-      for (let x = 8; x < 160; x += 8) { t.push('<path d="M' + x + ' 8 L' + (x + 10) + ' 122" stroke="' + c1 + '" stroke-width="0.35" opacity="0.09"/>'); }
-    }
-    return t.join("");
-  }
-  const uid2 = uid + "b";
-  const sky = '<defs><radialGradient id="' + uid + '" cx="50%" cy="18%" r="95%">'
-    + '<stop offset="0%" stop-color="' + tint[0] + '" stop-opacity="0.6"/>'
-    + '<stop offset="100%" stop-color="#12100b"/></radialGradient></defs>'
-    + '<rect width="160" height="130" fill="url(#' + uid + ')"/>'
-    + backdrop(m.frame, tint[1], tint[2] || "#d4a24e")
-    + stars(m.type === "malaysia" ? 0.75 : 0.5, tint[2] || "#f0c674")
-    + frame(m.frame, tint[1], tint[2] || "#d4a24e");
-  const ink = "#171008", gold = "#f0c674";
-  const art = {
-    ogress:
-      '<ellipse cx="80" cy="118" rx="62" ry="26" fill="' + tint[1] + '" opacity="0.35"/>' +
-      '<circle cx="80" cy="62" r="30" fill="' + ink + '"/>' +
-      '<path d="M56 40 L48 20 L64 34 Z M104 40 L112 20 L96 34 Z" fill="' + ink + '"/>' +
-      '<path d="M66 60 L74 68 L82 60 L90 68 L98 60" stroke="' + gold + '" stroke-width="3" fill="none" stroke-linecap="round"/>' +
-      '<circle cx="70" cy="56" r="4" fill="' + gold + '"/><circle cx="90" cy="56" r="4" fill="' + gold + '"/>',
-    harvest:
-      '<path d="M40 120 Q60 70 55 35 M55 35 L48 48 M55 35 L62 48 M60 120 Q80 80 84 40 M84 40 L78 52 M84 40 L90 52" stroke="' + tint[1] + '" stroke-width="4" fill="none" stroke-linecap="round"/>' +
-      '<circle cx="110" cy="45" r="16" fill="' + gold + '" opacity="0.85"/>' +
-      '<circle cx="105" cy="42" r="5" fill="#14100a"/><circle cx="115" cy="42" r="5" fill="#14100a"/>' +
-      '<path d="M104 52 Q110 58 116 52" stroke="#14100a" stroke-width="2.5" fill="none"/>',
-    serpent:
-      '<path d="M14 108 Q40 60 62 92 Q84 124 106 82 Q122 52 142 66" stroke="' + ink + '" stroke-width="13" fill="none" stroke-linecap="round"/>' +
-      '<circle cx="144" cy="64" r="11" fill="' + ink + '"/>' +
-      '<path d="M152 58 L164 50 M152 66 L164 70" stroke="' + gold + '" stroke-width="2.5"/>' +
-      '<circle cx="146" cy="60" r="3" fill="' + gold + '"/>' +
-      '<circle cx="30" cy="26" r="10" fill="' + gold + '" opacity="0.35"/>',
-    crocodile:
-      '<path d="M18 96 Q60 74 100 88 Q128 96 146 90 L146 104 Q100 116 56 108 Q30 104 18 96 Z" fill="' + ink + '"/>' +
-      '<path d="M112 88 L146 78 L144 88 L120 92 Z" fill="' + ink + '"/>' +
-      '<path d="M118 92 L152 92 L146 100 L118 98 Z" fill="' + ink + '"/>' +
-      '<path d="M122 88 L126 84 M130 88 L134 84 M138 87 L142 83" stroke="' + tint[1] + '" stroke-width="2"/>' +
-      '<circle cx="118" cy="86" r="2.5" fill="' + gold + '"/>' +
-      '<path d="M0 118 Q40 108 80 118 Q120 128 160 118 L160 130 L0 130 Z" fill="' + tint[1] + '" opacity="0.4"/>',
-    princess:
-      '<path d="M20 118 L70 40 L120 118 Z" fill="' + ink + '"/>' +
-      '<path d="M90 118 L125 62 L160 118 Z" fill="' + ink + '" opacity="0.8"/>' +
-      '<circle cx="52" cy="30" r="14" fill="' + gold + '"/>' +
-      '<path d="M46 22 L52 12 L58 22 L52 18 Z" fill="' + gold + '"/>' +
-      '<path d="M26 118 Q45 96 62 118" stroke="' + tint[1] + '" stroke-width="3" fill="none" opacity="0.8"/>',
-    fangs:
-      '<circle cx="80" cy="66" r="34" fill="' + ink + '"/>' +
-      '<path d="M52 52 Q80 36 108 52 L104 42 Q80 30 56 42 Z" fill="' + ink + '"/>' +
-      '<path d="M64 80 L70 104 L76 80 M84 80 L90 104 L96 80" stroke="' + gold + '" stroke-width="4" fill="' + gold + '" stroke-linejoin="round"/>' +
-      '<circle cx="68" cy="60" r="4" fill="' + tint[1] + '"/><circle cx="92" cy="60" r="4" fill="' + tint[1] + '"/>' +
-      '<path d="M120 30 L128 44 M140 26 L142 42 M150 34 L146 48" stroke="' + gold + '" stroke-width="2" opacity="0.7"/>',
-    hiddenfolk:
-      '<path d="M10 118 Q50 88 90 118 Q125 138 160 112 L160 130 L0 130 Z" fill="' + tint[1] + '" opacity="0.4"/>' +
-      '<path d="M30 118 L44 78 L58 118 Z M96 118 L110 70 L124 118 Z" fill="' + ink + '"/>' +
-      '<circle cx="44" cy="70" r="9" fill="' + ink + '"/><circle cx="110" cy="62" r="9" fill="' + ink + '"/>' +
-      '<circle cx="41" cy="68" r="2.5" fill="' + gold + '"/><circle cx="107" cy="60" r="2.5" fill="' + gold + '"/>' +
-      '<circle cx="80" cy="28" r="12" fill="' + gold + '" opacity="0.35"/>',
-    hero:
-      '<path d="M80 20 L86 92 L80 104 L74 92 Z" fill="' + gold + '"/>' +
-      '<path d="M62 92 L98 92 L84 104 L76 104 Z" fill="' + ink + '"/>' +
-      '<rect x="76" y="104" width="8" height="22" rx="3" fill="' + ink + '"/>' +
-      '<path d="M40 110 Q60 96 80 112 Q100 126 122 112" stroke="' + tint[1] + '" stroke-width="4" fill="none" opacity="0.7"/>' +
-      '<path d="M118 34 Q132 30 138 42 Q126 44 118 34" fill="' + ink + '"/>' +
-      '<circle cx="36" cy="30" r="3" fill="' + gold + '"/><circle cx="128" cy="88" r="3" fill="' + gold + '"/>',
-    horse:
-      '<ellipse cx="80" cy="92" rx="40" ry="22" fill="' + ink + '"/>' +
-      '<path d="M112 84 Q126 62 122 40 L132 48 Q138 66 126 88 Z" fill="' + ink + '"/>' +
-      '<path d="M118 40 Q120 26 134 28 Q140 34 132 44 Z" fill="' + ink + '"/>' +
-      '<path d="M116 46 Q106 40 100 48" stroke="' + tint[1] + '" stroke-width="4" fill="none"/>' +
-      '<path d="M50 112 L50 122 M70 114 L70 124 M96 114 L96 124 M112 110 L112 122" stroke="' + ink + '" stroke-width="6" stroke-linecap="round"/>' +
-      '<path d="M120 34 L128 20 M126 36 L136 26" stroke="' + tint[1] + '" stroke-width="2.5"/>' +
-      '<circle cx="128" cy="30" r="2.5" fill="' + gold + '"/>' +
-      '<path d="M0 122 L160 122 L160 130 L0 130 Z" fill="' + tint[1] + '" opacity="0.35"/>',
-    spider:
-      '<circle cx="80" cy="70" r="16" fill="' + ink + '"/>' +
-      '<circle cx="80" cy="46" r="9" fill="' + ink + '"/>' +
-      '<path d="M66 62 Q40 50 30 30 M66 70 Q36 66 20 56 M66 78 Q38 84 24 98 M72 84 Q62 104 48 114' +
-      ' M94 62 Q120 50 130 30 M94 70 Q124 66 140 56 M94 78 Q122 84 136 98 M88 84 Q98 104 112 114"' +
-      ' stroke="' + ink + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
-      '<circle cx="80" cy="42" r="2.5" fill="' + gold + '"/><circle cx="86" cy="42" r="2.5" fill="' + gold + '"/>' +
-      '<path d="M14 22 Q24 12 34 22 M126 22 Q136 12 146 22" stroke="' + tint[1] + '" stroke-width="2.5" fill="none"/>',
-    rainbow:
-      '<path d="M14 118 A66 66 0 0 1 146 118" stroke="' + tint[1] + '" stroke-width="8" fill="none" opacity="0.85"/>' +
-      '<path d="M26 118 A54 54 0 0 1 134 118" stroke="' + gold + '" stroke-width="7" fill="none" opacity="0.8"/>' +
-      '<path d="M38 118 A42 42 0 0 1 122 118" stroke="' + (tint[2] || "#b3492f") + '" stroke-width="6" fill="none" opacity="0.8"/>' +
-      '<path d="M14 118 Q80 96 146 118 L160 130 L0 130 Z" fill="' + ink + '"/>' +
-      '<circle cx="80" cy="26" r="9" fill="' + gold + '" opacity="0.9"/>',
-    feather:
-      '<path d="M14 96 Q44 44 80 72 Q118 100 144 52" stroke="' + ink + '" stroke-width="12" fill="none" stroke-linecap="round"/>' +
-      '<circle cx="146" cy="50" r="10" fill="' + ink + '"/><circle cx="148" cy="46" r="2.5" fill="' + gold + '"/>' +
-      '<path d="M40 52 L34 34 M58 44 L54 26 M96 46 L102 30 M116 60 L126 48" stroke="' + tint[1] + '" stroke-width="3.5" stroke-linecap="round"/>' +
-      '<path d="M20 118 L140 118 L120 130 L40 130 Z" fill="' + (tint[2] || "#5f8f8b") + '" opacity="0.5"/>',
-    sphinx:
-      '<path d="M50 118 L86 42 L122 118 Z" fill="' + ink + '"/>' +
-      '<path d="M70 66 L86 30 L102 66" fill="' + tint[1] + '" opacity="0.85"/>' +
-      '<rect x="16" y="98" width="34" height="20" rx="4" fill="' + ink + '"/>' +
-      '<circle cx="24" cy="94" r="8" fill="' + ink + '"/>' +
-      '<circle cx="30" cy="30" r="10" fill="' + gold + '" opacity="0.5"/>' +
-      '<path d="M130 26 L134 14 M138 30 L146 22" stroke="' + gold + '" stroke-width="2" opacity="0.6"/>',
-    thunderbird:
-      '<path d="M80 60 Q60 30 20 36 Q50 52 64 70 Z" fill="' + ink + '"/>' +
-      '<path d="M80 60 Q100 30 140 36 Q110 52 96 70 Z" fill="' + ink + '"/>' +
-      '<ellipse cx="80" cy="74" rx="14" ry="20" fill="' + ink + '"/>' +
-      '<path d="M72 44 Q80 34 88 44 L80 50 Z" fill="' + ink + '"/>' +
-      '<path d="M84 46 L94 48 L84 52 Z" fill="' + gold + '"/>' +
-      '<path d="M40 96 L52 108 M60 92 L66 108 M100 92 L94 108 M120 96 L108 108" stroke="' + tint[1] + '" stroke-width="3" stroke-linecap="round"/>' +
-      '<path d="M10 20 L18 34 M26 14 L32 30" stroke="' + (tint[2] || "#8fa6c4") + '" stroke-width="3" stroke-linecap="round"/>',
-    yeti:
-      '<ellipse cx="80" cy="82" rx="34" ry="40" fill="' + ink + '"/>' +
-      '<circle cx="80" cy="42" r="20" fill="' + ink + '"/>' +
-      '<circle cx="73" cy="40" r="3" fill="' + tint[1] + '"/><circle cx="87" cy="40" r="3" fill="' + tint[1] + '"/>' +
-      '<path d="M46 122 Q60 108 80 118 Q100 128 114 122 L160 130 L0 130 Z" fill="' + tint[1] + '" opacity="0.5"/>' +
-      '<path d="M28 60 L38 74 M132 60 L122 74" stroke="' + ink + '" stroke-width="10" stroke-linecap="round"/>' +
-      '<path d="M18 26 Q30 14 42 26 M118 26 Q130 14 142 26" stroke="' + gold + '" stroke-width="2" opacity="0.5" fill="none"/>',
-    spirits:
-      '<path d="M46 100 Q38 76 50 58 Q60 44 54 28" stroke="' + tint[1] + '" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.85"/>' +
-      '<path d="M78 104 Q72 74 84 50 Q94 34 88 18" stroke="' + tint[1] + '" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.7"/>' +
-      '<path d="M110 100 Q106 80 116 62" stroke="' + tint[1] + '" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.6"/>' +
-      '<circle cx="50" cy="24" r="7" fill="' + gold + '" opacity="0.9"/><circle cx="86" cy="14" r="6" fill="' + gold + '" opacity="0.8"/><circle cx="117" cy="58" r="5" fill="' + gold + '" opacity="0.7"/>' +
-      '<path d="M20 122 Q80 108 140 122" stroke="' + ink + '" stroke-width="8" fill="none" opacity="0.6"/>',
-    monkey:
-      '<circle cx="80" cy="52" r="20" fill="' + ink + '"/>' +
-      '<circle cx="64" cy="44" r="7" fill="' + tint[1] + '" opacity="0.9"/><circle cx="96" cy="44" r="7" fill="' + tint[1] + '" opacity="0.9"/>' +
-      '<circle cx="74" cy="50" r="3" fill="' + gold + '"/><circle cx="86" cy="50" r="3" fill="' + gold + '"/>' +
-      '<path d="M74 60 Q80 66 86 60" stroke="' + gold + '" stroke-width="2.5" fill="none"/>' +
-      '<ellipse cx="80" cy="94" rx="26" ry="22" fill="' + ink + '"/>' +
-      '<path d="M56 88 Q34 76 28 54 M104 88 Q126 76 132 54" stroke="' + ink + '" stroke-width="8" fill="none" stroke-linecap="round"/>' +
-      '<path d="M62 114 Q48 120 40 112 M98 114 Q112 120 120 112" stroke="' + ink + '" stroke-width="8" fill="none" stroke-linecap="round"/>' +
-      '<path d="M112 24 Q128 34 118 48" stroke="' + tint[1] + '" stroke-width="4" fill="none" stroke-linecap="round"/>' +
-      '<circle cx="40" cy="26" r="3" fill="' + gold + '"/><circle cx="128" cy="86" r="3" fill="' + gold + '"/>',
-    moon:
-      '<circle cx="80" cy="58" r="34" fill="' + gold + '" opacity="0.9"/>' +
-      '<circle cx="96" cy="50" r="30" fill="url(#' + uid + ')"/>' +
-      '<path d="M30 100 Q60 88 90 100 Q120 112 150 100" stroke="' + tint[1] + '" stroke-width="6" fill="none" opacity="0.7"/>' +
-      '<path d="M20 74 L30 66 M36 84 L44 78" stroke="' + tint[1] + '" stroke-width="3" stroke-linecap="round"/>' +
-      '<path d="M52 40 L58 32 M64 44 L70 36" stroke="' + ink + '" stroke-width="3" stroke-linecap="round"/>',
-    pumpkin:
-      '<ellipse cx="80" cy="86" rx="34" ry="26" fill="' + tint[1] + '"/>' +
-      '<path d="M62 62 Q60 86 62 110 M80 58 L80 112 M98 62 Q100 86 98 110" stroke="' + ink + '" stroke-width="3" fill="none"/>' +
-      '<rect x="76" y="46" width="8" height="14" rx="3" fill="' + ink + '"/>' +
-      '<path d="M50 30 L60 44 M110 30 L100 44" stroke="' + gold + '" stroke-width="2.5" stroke-linecap="round"/>' +
-      '<path d="M14 116 L146 116" stroke="' + tint[2] + '" stroke-width="4" opacity="0.6"/>',
-    drums:
-      '<rect x="52" y="70" width="56" height="34" rx="8" fill="' + ink + '"/>' +
-      '<ellipse cx="80" cy="70" rx="28" ry="9" fill="' + tint[1] + '"/>' +
-      '<path d="M60 104 L60 118 M100 104 L100 118" stroke="' + ink + '" stroke-width="6" stroke-linecap="round"/>' +
-      '<path d="M30 40 Q40 30 50 40 M110 40 Q120 30 130 40" stroke="' + gold + '" stroke-width="3" fill="none" stroke-linecap="round"/>' +
-      '<circle cx="80" cy="34" r="10" fill="' + gold + '" opacity="0.8"/>' +
-      '<path d="M20 116 L140 116" stroke="' + tint[2] + '" stroke-width="4" opacity="0.6"/>',
-    egg:
-      '<ellipse cx="80" cy="80" rx="26" ry="34" fill="' + tint[1] + '"/>' +
-      '<path d="M60 66 Q80 56 100 66 M58 84 Q80 74 102 84 M60 100 Q80 92 100 100" stroke="' + ink + '" stroke-width="2.5" fill="none"/>' +
-      '<path d="M50 34 Q60 22 70 34 M92 30 Q100 20 108 32" stroke="' + gold + '" stroke-width="3" fill="none" stroke-linecap="round"/>' +
-      '<circle cx="80" cy="26" r="8" fill="' + gold + '" opacity="0.85"/>' +
-      '<path d="M20 120 Q80 110 140 120" stroke="' + tint[2] + '" stroke-width="4" opacity="0.6"/>',
-    rabbit:
-      '<ellipse cx="80" cy="88" rx="30" ry="24" fill="' + tint[1] + '"/>' +
-      '<circle cx="104" cy="62" r="16" fill="' + tint[1] + '"/>' +
-      '<ellipse cx="96" cy="40" rx="5" ry="16" fill="' + tint[1] + '" transform="rotate(-18 96 40)"/>' +
-      '<ellipse cx="112" cy="42" rx="5" ry="16" fill="' + tint[1] + '" transform="rotate(14 112 42)"/>' +
-      '<circle cx="110" cy="58" r="2.2" fill="' + ink + '"/>' +
-      '<circle cx="92" cy="78" r="14" fill="' + gold + '" opacity="0.85"/>' +
-      '<path d="M86 74 Q92 70 98 74 M86 82 Q92 78 98 82" stroke="' + ink + '" stroke-width="1.6" fill="none"/>' +
-      '<circle cx="60" cy="110" r="6" fill="' + tint[1] + '"/><circle cx="72" cy="112" r="6" fill="' + tint[1] + '"/>' +
-      '<circle cx="96" cy="112" r="6" fill="' + tint[1] + '"/><circle cx="108" cy="110" r="6" fill="' + tint[1] + '"/>' +
-      '<path d="M20 34 Q40 22 60 30 M100 22 Q120 14 138 26" stroke="' + gold + '" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.7"/>' +
-      '<path d="M20 122 L140 122" stroke="' + tint[2] + '" stroke-width="4" opacity="0.6"/>'
-  };
-  return '<svg viewBox="0 0 160 130" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of ' + m.name + '">' + sky + (art[m.scene] || art.serpent) + '</svg>';
+  const u = "e" + Math.random().toString(36).slice(2, 8);
+  const st = ESTYLE[m.frame] || ESTYLE.woodcut;
+  const pal = st.pal[emblemHash(m.id) % st.pal.length];
+  const ground = pal[0], field = pal[1], orn = pal[2], o2 = st.o2 || orn;
+  const ink = st.ink || "#1a120a";
+  const k = { i: ink, a: eMix(orn, ink, 0.18), f: field, l: eMix(field, "#fffaf0", 0.6) };
+  // ornament drawn on the dark ground is the light version of the accent
+  const tile = st.tile, band = st.band, ring = st.ring;
+  let ringHTML = "";
+  for (let i = 0; i < ring[0]; i++) ringHTML += '<use href="#' + u + 'r" transform="rotate(' + (360 * i / ring[0]).toFixed(1) + ' 150 65)"/>';
+  const glyph = (EG[m.scene] || EG.naga)(k);
+  return '<svg viewBox="0 0 300 130" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + escapeHtml(emblemAlt(m)) + '">'
+    + "<defs>"
+    + '<pattern id="' + u + 't" width="' + tile[0] + '" height="' + tile[0] + '" patternUnits="userSpaceOnUse">' + tile[1](orn, o2) + "</pattern>"
+    + '<pattern id="' + u + 'b" width="' + band[0] + '" height="9" patternUnits="userSpaceOnUse">' + band[1](orn, o2) + "</pattern>"
+    + '<radialGradient id="' + u + 'g" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="' + eMix(field, "#fffaf0", 0.28) + '"/><stop offset="70%" stop-color="' + field + '"/><stop offset="100%" stop-color="' + eMix(field, ground, 0.4) + '"/></radialGradient>'
+    + '<radialGradient id="' + u + 'h"><stop offset="0%" stop-color="' + orn + '" stop-opacity="0.32"/><stop offset="100%" stop-color="' + orn + '" stop-opacity="0"/></radialGradient>'
+    + '<clipPath id="' + u + 'c"><circle cx="150" cy="65" r="43"/></clipPath>'
+    + (ring[0] ? '<g id="' + u + 'r">' + ring[1](orn, o2) + "</g>" : "")
+    + "</defs>"
+    + '<rect width="300" height="130" fill="' + ground + '"/>'
+    + '<rect width="300" height="130" fill="url(#' + u + 't)" opacity="0.2"/>'
+    + '<ellipse cx="150" cy="65" rx="120" ry="70" fill="url(#' + u + 'h)"/>'
+    + '<rect width="300" height="9" fill="url(#' + u + 'b)" opacity="0.85"/>'
+    + '<rect y="121" width="300" height="9" fill="url(#' + u + 'b)" opacity="0.85" transform="rotate(180 150 125.5)"/>'
+    + '<g opacity="0.9">' + ringHTML + "</g>"
+    + '<circle cx="150" cy="65" r="47" fill="none" stroke="' + orn + '" stroke-width="1.3" opacity="0.9"/>'
+    + '<circle cx="150" cy="65" r="43" fill="url(#' + u + 'g)"/>'
+    + '<g clip-path="url(#' + u + 'c)"><g transform="translate(108 23) scale(0.84)">' + glyph + "</g></g>"
+    + '<circle cx="150" cy="65" r="43" fill="none" stroke="' + ink + '" stroke-width="1" opacity="0.5"/>'
+    + "</svg>";
 }
 
 // ============================================================
@@ -315,7 +1120,7 @@ function emblemSVG(m) {
 const MYTHS = [
   // ---------------- MALAYSIA (10) ----------------
   {
-    id: "naga", scene: "serpent", frame: "batik", era: "Pahang lake legend · oral tradition",
+    id: "naga", scene: "naga", frame: "songket", era: "Pahang lake legend · oral tradition",
     tint: ["#1e3a46", "#5f8f8b", "#d4a24e"],
     name: "The Naga of Tasik Chini", nation: "Malaysia", region: "Pahang · Tasik Chini", type: "malaysia",
     kind: "Serpent & Sacred Water",
@@ -332,7 +1137,7 @@ const MYTHS = [
     keywords: "dragon serpent naga lake tasik chini water sunken city guardian pahang storm sacred lotus"
   },
   {
-    id: "titi", scene: "ogress", frame: "batik", era: "Pahang highland folk tale · oral tradition",
+    id: "titi", scene: "kelembai", frame: "songket", era: "Pahang highland folk tale · oral tradition",
     tint: ["#5a4a3a", "#b3492f", "#d4a24e"],
     name: "Sang Kelembai of Gunung Titi", nation: "Malaysia", region: "Pahang · Malay Peninsula", type: "malaysia",
     kind: "Giant & Guardian",
@@ -349,7 +1154,7 @@ const MYTHS = [
     keywords: "giant ogress guardian mountain gunung titi roar stone pahang petrify scream highland"
   },
   {
-    id: "lembayang", scene: "princess", frame: "batik", era: "Melaka sultanate era · 15th-century setting",
+    id: "lembayang", scene: "ledang", frame: "songket", era: "Melaka sultanate era · 15th-century setting",
     tint: ["#3a2a44", "#8a6fa8", "#d4a24e"],
     name: "Puteri Gunung Ledang", nation: "Malaysia", region: "Johor–Melaka border · Gunung Ledang", type: "malaysia",
     kind: "Princess & Impossible Toll",
@@ -366,7 +1171,7 @@ const MYTHS = [
     keywords: "princess mountain gunung ledang melaka sultan bride impossible toll spirit gold ophir"
   },
   {
-    id: "bersiong", scene: "fangs", frame: "batik", era: "Old Kedah kingdom · early historical setting",
+    id: "bersiong", scene: "fangking", frame: "songket", era: "Old Kedah kingdom · early historical setting",
     tint: ["#4a2018", "#b3492f", "#d4a24e"],
     name: "Raja Bersiong, the Fanged King", nation: "Malaysia", region: "Kedah · old Kedah kingdom", type: "malaysia",
     kind: "Cursed Ruler",
@@ -383,7 +1188,7 @@ const MYTHS = [
     keywords: "fangs king blood curse kedah ruler rice drought rains crown bersiong"
   },
   {
-    id: "buaya", scene: "crocodile", frame: "batik", era: "Johor river country · oral tradition",
+    id: "buaya", scene: "crocodile", frame: "songket", era: "Johor river country · oral tradition",
     tint: ["#25401e", "#9ab06a", "#d4a24e"],
     name: "Sang Buaya & the Crocodile Bridge", nation: "Malaysia", region: "Johor · river country", type: "malaysia",
     kind: "Trickster & Test",
@@ -400,7 +1205,7 @@ const MYTHS = [
     keywords: "crocodile river bridge trickster test promise johor sang buaya bargain greed feast elder"
   },
   {
-    id: "bunian", scene: "hiddenfolk", frame: "batik", era: "Peninsular forest belief · living tradition",
+    id: "bunian", scene: "bunian", frame: "songket", era: "Peninsular forest belief · living tradition",
     tint: ["#1e3a2c", "#5f8f8b", "#d4a24e"],
     name: "The Orang Bunian, Hidden People", nation: "Malaysia", region: "Perak & Pahang · deep rainforest", type: "malaysia",
     kind: "Hidden Realm",
@@ -417,7 +1222,7 @@ const MYTHS = [
     keywords: "hidden people orang bunian forest rainforest invisible realm perak pahang travellers vanish mirror"
   },
   {
-    id: "kumkum", scene: "spirits", frame: "batik", era: "East-coast kampung customs · oral tradition",
+    id: "kumkum", scene: "padi", frame: "songket", era: "East-coast kampung customs · oral tradition",
     tint: ["#4a4a26", "#9ab06a", "#d4a24e"],
     name: "Berteh & Hantu Kum-Kum", nation: "Malaysia", region: "Kelantan · Malay kampung", type: "malaysia",
     kind: "Spirit & Harvest",
@@ -434,7 +1239,7 @@ const MYTHS = [
     keywords: "spirit rice harvest kampung padi field river dusk berteh hantu kum-kum farmer reward kelantan"
   },
   {
-    id: "hantuair", scene: "spirits", frame: "batik", era: "Riverine Malay belief · oral tradition",
+    id: "hantuair", scene: "deepwater", frame: "songket", era: "Riverine Malay belief · oral tradition",
     tint: ["#16323c", "#5f8f8b", "#d4a24e"],
     name: "Hantu Air, the Water Ghost", nation: "Malaysia", region: "Malay Peninsula · rivers & estuaries", type: "malaysia",
     kind: "Water Spirit",
@@ -451,7 +1256,7 @@ const MYTHS = [
     keywords: "water ghost hantu air river pool estuary swim dusk drowning kampung fisher spirit"
   },
   {
-    id: "jentayu", scene: "thunderbird", frame: "batik", era: "Hikayat tradition · classical Malay literature",
+    id: "jentayu", scene: "greatbird", frame: "songket", era: "Hikayat tradition · classical Malay literature",
     obscure: true,
     tint: ["#2a2a44", "#8a6fa8", "#d4a24e"],
     name: "Jentayu, the Faithful Bird", nation: "Malaysia", region: "Classical Malay hikayat tradition", type: "malaysia",
@@ -469,7 +1274,7 @@ const MYTHS = [
     keywords: "bird jentayu jatayu ramayana hikayat seri rama faithful loyalty princess serpent king epic"
   },
   {
-    id: "mambang", scene: "moon", frame: "batik", era: "Kampung omen belief · oral tradition",
+    id: "mambang", scene: "duskglow", frame: "songket", era: "Kampung omen belief · oral tradition",
     obscure: true,
     tint: ["#3a2436", "#8a6fa8", "#d4a24e"],
     name: "The Mambang of Dawn & Dusk", nation: "Malaysia", region: "Malay Peninsula · village omen lore", type: "malaysia",
@@ -489,7 +1294,7 @@ const MYTHS = [
 
   // ---------------- WORLD REALMS BY CONTINENT: ASIA, EUROPE, AFRICA, OCEANIA, AMERICAS ----------------
   {
-    id: "yamata", scene: "serpent", frame: "wave", era: "Recorded 8th century · Kojiki, Japan's oldest book",
+    id: "yamata", scene: "orochi", frame: "japan", era: "Recorded 8th century · Kojiki, Japan's oldest book",
     tint: ["#1c2c44", "#c94f3a", "#8ca6c4"],
     name: "Yamata-no-Orochi", nation: "Japan", region: "Izumo · Sea of Japan coast", type: "world", continent: "asia",
     kind: "Serpent & Sacrifice",
@@ -506,7 +1311,7 @@ const MYTHS = [
     keywords: "dragon serpent eight heads river japan susanoo sake sacrifice sword trickster hero izumo"
   },
   {
-    id: "beowulf", scene: "hero", frame: "knot", era: "Old English epic · earliest English poem, ~8th–11th c. manuscript",
+    id: "beowulf", scene: "hall", frame: "norse", era: "Old English epic · earliest English poem, ~8th–11th c. manuscript",
     tint: ["#2a3444", "#8fa6c4", "#d4a24e"],
     name: "Beowulf and Grendel", nation: "Denmark & Sweden", region: "Scandinavia · as recorded in England", type: "world", continent: "europe",
     kind: "Hero & Monster",
@@ -523,7 +1328,7 @@ const MYTHS = [
     keywords: "hero monster giant beowulf grendel hall mere lake battle sword sea denmark scandinavia england"
   },
   {
-    id: "kelpie", scene: "horse", frame: "knot", era: "Scottish Highland oral tradition · centuries old",
+    id: "kelpie", scene: "waterhorse", frame: "insular", era: "Scottish Highland oral tradition · centuries old",
     tint: ["#16323c", "#5f8f8b", "#d4a24e"],
     name: "The Kelpie of the Loch", nation: "Scotland", region: "Scottish Highlands · the lochs", type: "world", continent: "europe",
     kind: "Water Spirit",
@@ -540,7 +1345,7 @@ const MYTHS = [
     keywords: "water horse spirit kelpie loch ness scotland lake river lure drowning highlands shape shifting"
   },
   {
-    id: "sigurd", scene: "hero", frame: "knot", era: "Medieval Norse saga · 13th-century Völsunga saga",
+    id: "sigurd", scene: "dragonsword", frame: "norse", era: "Medieval Norse saga · 13th-century Völsunga saga",
     tint: ["#2e2a3c", "#8a6fa8", "#d4a24e"],
     name: "Sigurd and the Dragon Fafnir", nation: "Norway & Iceland", region: "Norse world · the sagas", type: "world", continent: "europe",
     kind: "Dragon-Slayer",
@@ -557,7 +1362,7 @@ const MYTHS = [
     keywords: "dragon slayer fafnir sigurd norse gold hoard sword pit wisdom birds greed iceland saga"
   },
   {
-    id: "sphinx", scene: "sphinx", frame: "meander", era: "Classical Greece · Theban cycle of tragedy",
+    id: "sphinx", scene: "greeksphinx", frame: "greek", era: "Classical Greece · Theban cycle of tragedy",
     tint: ["#5a2e1c", "#e0a070", "#171008"],
     name: "The Riddle of the Sphinx", nation: "Greece", region: "Greek mainland · near Thebes", type: "world", continent: "europe",
     kind: "Guardian & Riddle",
@@ -574,7 +1379,7 @@ const MYTHS = [
     keywords: "sphinx riddle guardian greece thebes lion wings oedipus road question"
   },
   {
-    id: "anansi", scene: "spider", frame: "adinkra", era: "West African tale cycle · carried across the Atlantic",
+    id: "anansi", scene: "spider", frame: "kente", era: "West African tale cycle · carried across the Atlantic",
     tint: ["#3a2c14", "#e8b44c", "#8c3a28"],
     name: "Anansi the Spider", nation: "Ghana & the Caribbean", region: "West Africa · Ashanti country", type: "world", continent: "africa",
     kind: "Trickster",
@@ -591,7 +1396,7 @@ const MYTHS = [
     keywords: "trickster spider anansi stories wit clever west africa caribbean sky god ghana ashanti"
   },
   {
-    id: "mamiwata", scene: "spirits", frame: "adinkra", era: "West & Central African water-spirit cult · living tradition",
+    id: "mamiwata", scene: "mermaid", frame: "adire", era: "West & Central African water-spirit cult · living tradition",
     tint: ["#14323c", "#4ca6a0", "#e8b44c"],
     name: "Mami Wata, Mother of Water", nation: "West & Central Africa", region: "Coastal West Africa · Congo river systems", type: "world", continent: "africa",
     kind: "Water Mother",
@@ -608,7 +1413,7 @@ const MYTHS = [
     keywords: "water mother mami wata africa serpent beauty wealth healing devotion mirror ocean"
   },
   {
-    id: "adze", scene: "spirits", frame: "adinkra", era: "Ewe vampire-lore · oral tradition",
+    id: "adze", scene: "firefly", frame: "kente", era: "Ewe vampire-lore · oral tradition",
     obscure: true,
     tint: ["#2c2430", "#b088c8", "#e8b44c"],
     name: "The Adze, Fireball Vampire", nation: "Ghana & Togo", region: "Ewe country · Volta region", type: "world", continent: "africa",
@@ -626,7 +1431,7 @@ const MYTHS = [
     keywords: "adze vampire firefly fireball ewe ghana togo blood sickness night bush obscure"
   },
   {
-    id: "rainbow", scene: "rainbow", frame: "tapa", era: "Australian Aboriginal Dreaming · tens of thousands of years old",
+    id: "rainbow", scene: "rainbowserpent", frame: "australia", era: "Australian Aboriginal Dreaming · tens of thousands of years old",
     tint: ["#1e3448", "#5f8f8b", "#b3492f"],
     name: "The Rainbow Serpent", nation: "Australia", region: "Arnhem Land · Northern Australia", type: "world", continent: "oceania",
     kind: "Creator & Water Giver",
@@ -643,7 +1448,7 @@ const MYTHS = [
     keywords: "rainbow serpent creation dreaming australia waterhole drought creator frog law arnhem land water"
   },
   {
-    id: "maui", scene: "hero", frame: "tapa", era: "Polynesian voyaging tradition · carried across the Pacific",
+    id: "maui", scene: "fishhook", frame: "maori", era: "Polynesian voyaging tradition · carried across the Pacific",
     tint: ["#1c3450", "#5f8f8b", "#d4a24e"],
     name: "Māui the Fish-Puller", nation: "Aotearoa & Polynesia", region: "New Zealand · the wider Polynesian world", type: "world", continent: "oceania",
     kind: "Culture Hero & Trickster",
@@ -660,7 +1465,7 @@ const MYTHS = [
     keywords: "maui trickster hero polynesia new zealand island fish hook sun fire youngest brother pacific"
   },
   {
-    id: "quetzal", scene: "feather", frame: "greca", era: "Mesoamerican antiquity · Teotihuacan to the Aztecs",
+    id: "quetzal", scene: "featheredserpent", frame: "meso", era: "Mesoamerican antiquity · Teotihuacan to the Aztecs",
     tint: ["#1e3a2e", "#5f8f8b", "#d4a24e"],
     name: "Quetzalcoatl, the Feathered Serpent", nation: "Mexico", region: "Central Mexico · the old Mesoamerican cities", type: "world", continent: "americas",
     kind: "Serpent & Wisdom",
@@ -677,7 +1482,7 @@ const MYTHS = [
     keywords: "feathered serpent quetzalcoatl mexico maize wind wisdom star temple pyramid aztec return"
   },
   {
-    id: "thunderbird", scene: "thunderbird", frame: "formline", era: "Pacific Northwest · winter ceremonial tradition",
+    id: "thunderbird", scene: "thunderbird", frame: "nwcoast", era: "Pacific Northwest · winter ceremonial tradition",
     tint: ["#22303e", "#3a6a8c", "#c94f3a"],
     name: "Thunderbird of the Pacific Coast", nation: "Canada & USA", region: "Pacific Northwest coast", type: "world", continent: "americas",
     kind: "Storm Spirit",
@@ -694,7 +1499,7 @@ const MYTHS = [
     keywords: "thunderbird storm bird lightning whale pacific northwest canada usa thunder ceremony mountain"
   },
   {
-    id: "yeti", scene: "yeti", frame: "hiero", era: "Himalayan mountain lore · living tradition",
+    id: "yeti", scene: "yeti", frame: "himalaya", era: "Himalayan mountain lore · living tradition",
     tint: ["#2a3644", "#c9d6e4", "#d4a24e"],
     name: "The Yeti of the High Snows", nation: "Nepal & Tibet", region: "Himalayas · the high passes", type: "world", continent: "asia",
     kind: "Mountain Wild-Man",
@@ -711,7 +1516,7 @@ const MYTHS = [
     keywords: "yeti snow mountain himalaya nepal tibet wildman footprints monk high passes giant shaggy"
   },
   {
-    id: "amaterasu", scene: "moon", frame: "wave", era: "Shinto myth · recorded in the Kojiki, 8th century",
+    id: "amaterasu", scene: "suncave", frame: "japan", era: "Shinto myth · recorded in the Kojiki, 8th century",
     tint: ["#3a2c1c", "#e0b060", "#c94f3a"],
     name: "Amaterasu & the Hidden Sun", nation: "Japan", region: "Takamagahara · the high plain of heaven", type: "world", continent: "asia",
     kind: "Sun Goddess",
@@ -728,7 +1533,7 @@ const MYTHS = [
     keywords: "sun goddess amaterasu cave susanoo mirror dance uzume darkness shinto japan kojiki"
   },
   {
-    id: "garuda", scene: "thunderbird", frame: "lotus", era: "Hindu & Buddhist tradition · shared across Asia",
+    id: "garuda", scene: "garuda", frame: "india", era: "Hindu & Buddhist tradition · shared across Asia",
     tint: ["#3a2a10", "#e8a83c", "#2c7c6c"],
     name: "Garuda & the Naga Mothers", nation: "India & the Buddhist world", region: "Indian subcontinent · spread across Asia", type: "world", continent: "asia",
     kind: "Great Bird & Ancient Feud",
@@ -745,7 +1550,7 @@ const MYTHS = [
     keywords: "garuda eagle bird naga serpent feud elixir immortality india buddhist hindu asia"
   },
   {
-    id: "nezha", scene: "hero", frame: "sumie", era: "Ming-era novel tradition · Investiture of the Gods",
+    id: "nezha", scene: "lotuswheels", frame: "china", era: "Ming-era novel tradition · Investiture of the Gods",
     tint: ["#2c2820", "#e8d8b0", "#4a5a7c"],
     name: "Nezha, the Lotus-Born", nation: "China", region: "Chinese classical tradition", type: "world", continent: "asia",
     kind: "Child God & Rebirth",
@@ -762,7 +1567,7 @@ const MYTHS = [
     keywords: "nezha china child god lotus rebirth dragon prince east sea wheels spear"
   },
   {
-    id: "kaguya", scene: "moon", frame: "wave", era: "Heian-era tale · 10th century, oldest Japanese science fiction",
+    id: "kaguya", scene: "bamboomoon", frame: "japan", era: "Heian-era tale · 10th century, oldest Japanese science fiction",
     tint: ["#2a2c44", "#c4b4e0", "#8ca6c4"],
     name: "The Tale of the Bamboo Cutter", nation: "Japan", region: "Classical Kyoto literature", type: "world", continent: "asia",
     kind: "Moon Princess",
@@ -779,7 +1584,7 @@ const MYTHS = [
     keywords: "japan kaguya bamboo cutter moon princess five suitors impossible task heian"
   },
   {
-    id: "ghouls", scene: "fangs", frame: "kawung", era: "Arabian Nights & earlier Persian lore",
+    id: "ghouls", scene: "storylamp", frame: "islamic", era: "Arabian Nights & earlier Persian lore",
     tint: ["#3a2a1c", "#d4a24e", "#5f8f8b"],
     name: "Scheherazade & the Thousand Nights", nation: "Persia, India & the Arab world", region: "The Silk Road · a shared story ocean", type: "world", continent: "asia",
     kind: "Storyteller Against Doom",
@@ -796,7 +1601,7 @@ const MYTHS = [
     keywords: "scheherazade arabian nights thousand king story cliffhanger persia arab frame tale storytelling"
   },
   {
-    id: "kuti", scene: "ogress", frame: "lotus", era: "Sri Lankan & South Indian oral lore",
+    id: "kuti", scene: "sack", frame: "srilanka", era: "Sri Lankan & South Indian oral lore",
     obscure: true,
     tint: ["#2c341e", "#9ab06a", "#d4a24e"],
     name: "Goni Billa & the Sack Demon", nation: "Sri Lanka", region: "Sinhala village lore", type: "world", continent: "asia",
@@ -814,7 +1619,7 @@ const MYTHS = [
     keywords: "sri lanka sinhala goni billa sack demon bogeyman child night dark village obscure"
   },
   {
-    id: "tarhunta", scene: "thunderbird", frame: "hiero", era: "Hittite empire · Bronze Age Anatolia, ~2nd millennium BCE",
+    id: "tarhunta", scene: "stormserpent", frame: "anatolia", era: "Hittite empire · Bronze Age Anatolia, ~2nd millennium BCE",
     obscure: true,
     tint: ["#2e3444", "#8fa6c4", "#d4a24e"],
     name: "Tarhunt & the Illuyanka", nation: "Türkiye (ancient Hatti)", region: "Hittite Anatolia · Bronze Age", type: "world", continent: "asia",
@@ -832,7 +1637,7 @@ const MYTHS = [
     keywords: "hittite anatolia storm god serpent illuyanka tarhunt bronze age wedding feast dragon obscure"
   },
   {
-    id: "erlik", scene: "spirits", frame: "knot", era: "Turkic & Mongolian cosmology · steppe tradition",
+    id: "erlik", scene: "underworld", frame: "mongol", era: "Turkic & Mongolian cosmology · steppe tradition",
     obscure: true,
     tint: ["#262c38", "#8fa6c4", "#d4a24e"],
     name: "Erlik Khan & the First Death", nation: "Mongolia & Central Asia", region: "The steppe · Turkic-Mongol world", type: "world", continent: "asia",
@@ -849,7 +1654,7 @@ const MYTHS = [
     keywords: "erlik mongolia turkic steppe underworld death world tree tengri rival creator obscure"
   },
   {
-    id: "banshee", scene: "spirits", frame: "knot", era: "Irish & Scottish Gaelic tradition · centuries old",
+    id: "banshee", scene: "comb", frame: "insular", era: "Irish & Scottish Gaelic tradition · centuries old",
     tint: ["#2a3230", "#c8d4c8", "#c94f3a"],
     name: "The Banshee's Keen", nation: "Ireland & Scotland", region: "Gaelic world · the old families", type: "world", continent: "europe",
     kind: "Death Messenger",
@@ -866,7 +1671,7 @@ const MYTHS = [
     keywords: "banshee ireland scotland death keen wail family comb fairy woman gaelic"
   },
   {
-    id: "brownie", scene: "hiddenfolk", frame: "knot", era: "Scottish & English household lore · pre-industrial",
+    id: "brownie", scene: "bowlbroom", frame: "insular", era: "Scottish & English household lore · pre-industrial",
     tint: ["#383020", "#d8c8a0", "#c94f3a"],
     name: "The Brownie's Wage", nation: "Scotland & England", region: "The Anglo-Scottish borderlands", type: "world", continent: "europe",
     kind: "Household Spirit",
@@ -883,7 +1688,7 @@ const MYTHS = [
     keywords: "brownie household spirit scotland england chores cream hearth farm clothes wages gift"
   },
   {
-    id: "midgard", scene: "serpent", frame: "knot", era: "Norse mythology · Poetic & Prose Edda, 13th century",
+    id: "midgard", scene: "ouroboros", frame: "norse", era: "Norse mythology · Poetic & Prose Edda, 13th century",
     tint: ["#1c3040", "#7ca0b8", "#c8d4c8"],
     name: "Jörmungandr, the World Serpent", nation: "Iceland & Scandinavia", region: "The Norse cosmos · encircling Midgard", type: "world", continent: "europe",
     kind: "World-Serpent",
@@ -900,7 +1705,7 @@ const MYTHS = [
     keywords: "norse world serpent jormungandr midgard ocean encircle ragnarok thor venom loki boundary"
   },
   {
-    id: "melusine", scene: "serpent", frame: "knot", era: "Medieval French romance · 14th century",
+    id: "melusine", scene: "towerserpent", frame: "woodcut", era: "Medieval French romance · 14th century",
     obscure: true,
     tint: ["#2a2c3c", "#b0c0d8", "#c94f3a"],
     name: "Mélusine & the Broken Promise", nation: "France", region: "Poitou · medieval romance tradition", type: "world", continent: "europe",
@@ -918,7 +1723,7 @@ const MYTHS = [
     keywords: "france melusine fairy serpent wife saturday promise castle lusignan dragon obscure"
   },
   {
-    id: "kalevipoeg", scene: "hero", frame: "knot", era: "Estonian epic · compiled 19th c. from oral runo song",
+    id: "kalevipoeg", scene: "boulders", frame: "slavic", era: "Estonian epic · compiled 19th c. from oral runo song",
     obscure: true,
     tint: ["#2c3a2c", "#a8c088", "#e8b44c"],
     name: "Kalevipoeg, the Stone-Thrower", nation: "Estonia", region: "Baltic · Estonian runo tradition", type: "world", continent: "europe",
@@ -936,7 +1741,7 @@ const MYTHS = [
     keywords: "estonia baltic giant hero kalevipoeg sword curse boulder underworld epic runo obscure"
   },
   {
-    id: "basilisk", scene: "fangs", frame: "engraving", era: "Medieval bestiary lore · from Pliny to the alchemists",
+    id: "basilisk", scene: "basilisk", frame: "woodcut", era: "Medieval bestiary lore · from Pliny to the alchemists",
     tint: ["#4a3820", "#e8c878", "#171008"],
     name: "The Basilisk, King of Serpents", nation: "Medieval Europe", region: "The bestiaries & alchemical Europe", type: "world", continent: "europe",
     kind: "Deadly Gaze",
@@ -953,7 +1758,7 @@ const MYTHS = [
     keywords: "basilisk serpent king gaze mirror cock egg toad poison medieval bestiary europe"
   },
   {
-    id: "rusalka", scene: "spirits", frame: "engraving", era: "Slavic folklore · pre-Christian river lore",
+    id: "rusalka", scene: "birchriver", frame: "slavic", era: "Slavic folklore · pre-Christian river lore",
     tint: ["#1c2c40", "#8ca6c4", "#c94f3a"],
     name: "The Rusalka of the River", nation: "Slavic world", region: "Russia, Ukraine & the Slavic riverlands", type: "world", continent: "europe",
     kind: "Water Maiden & Ghost",
@@ -970,7 +1775,7 @@ const MYTHS = [
     keywords: "rusalka slavic russia ukraine drowned maiden river water ghost comb song embrace willow"
   },
   {
-    id: "gnomes", scene: "hiddenfolk", frame: "engraving", era: "Alpine & Germanic mine lore · Paracelsian tradition",
+    id: "gnomes", scene: "minelamp", frame: "woodcut", era: "Alpine & Germanic mine lore · Paracelsian tradition",
     obscure: true,
     tint: ["#3c3428", "#c8a878", "#e8b44c"],
     name: "Kobolds of the Mine", nation: "Germany & the Alps", region: "The mine-shafts of the old Harz mountains", type: "world", continent: "europe",
@@ -988,7 +1793,7 @@ const MYTHS = [
     keywords: "kobold germany mine spirit harz cobalt gas ore gnome house hearth alps obscure"
   },
   {
-    id: "yebo", scene: "crocodile", frame: "hiero", era: "Ancient Egypt · New Kingdom, ~13th century BCE",
+    id: "yebo", scene: "sobek", frame: "egypt", era: "Ancient Egypt · New Kingdom, ~13th century BCE",
     tint: ["#4a3a20", "#e8c878", "#3a5a8c"],
     name: "Sobek & the Nile's Favor", nation: "Egypt (ancient)", region: "Nile valley · Faiyum & Kom Ombo", type: "world", continent: "africa",
     kind: "Crocodile God",
@@ -1005,7 +1810,7 @@ const MYTHS = [
     keywords: "egypt sobek crocodile god nile flood temple pool sacred mummy kom ombo faiyum"
   },
   {
-    id: "seth", scene: "thunderbird", frame: "hiero", era: "Ancient Egypt · pyramid-text era, ~3rd millennium BCE",
+    id: "seth", scene: "barque", frame: "egypt", era: "Ancient Egypt · pyramid-text era, ~3rd millennium BCE",
     tint: ["#4a2c1e", "#d4885c", "#3a5a8c"],
     name: "Set & the Night Barque", nation: "Egypt (ancient)", region: "Nile valley · the eastern desert", type: "world", continent: "africa",
     kind: "Storm God & Necessary Villain",
@@ -1022,7 +1827,7 @@ const MYTHS = [
     keywords: "egypt set seth storm desert chaos osiris horus apophis serpent night barque ra"
   },
   {
-    id: "mokele", scene: "serpent", frame: "engraving", era: "Congo basin lore · living tradition",
+    id: "mokele", scene: "rivermonster", frame: "kuba", era: "Congo basin lore · living tradition",
     tint: ["#1c3226", "#5f8f8b", "#d4a24e"],
     name: "Mokele-mbembe, River Elephant", nation: "Congo Republics", region: "Congo basin · the deep rivers", type: "world", continent: "africa",
     kind: "River Monster",
@@ -1039,7 +1844,7 @@ const MYTHS = [
     keywords: "congo mokele mbembe river monster elephant neck hippo canoe swamp lake tele"
   },
   {
-    id: "lightning", scene: "thunderbird", frame: "adinkra", era: "Yoruba religion · living tradition, Nigeria & diaspora",
+    id: "lightning", scene: "lightning", frame: "adire", era: "Yoruba religion · living tradition, Nigeria & diaspora",
     tint: ["#3a2c14", "#e8b44c", "#c94f3a"],
     name: "Ṣàngó, Thunder-King of Oyo", nation: "Nigeria & Benin", region: "Yoruba country · old Oyo empire", type: "world", continent: "africa",
     kind: "Deified King & Thunder",
@@ -1056,7 +1861,7 @@ const MYTHS = [
     keywords: "yoruba nigeria sango shango thunder king oyo lightning axe thunderstone justice brazil"
   },
   {
-    id: "tokoloshe", scene: "hiddenfolk", frame: "adinkra", era: "Southern African folklore · living tradition",
+    id: "tokoloshe", scene: "nightbed", frame: "ndebele", era: "Southern African folklore · living tradition",
     tint: ["#2c2a34", "#b088c8", "#e8b44c"],
     name: "The Tokoloshe", nation: "South Africa & Zimbabwe", region: "Southern Africa · Zulu & wider Nguni lore", type: "world", continent: "africa",
     kind: "Night Pestsprite",
@@ -1073,7 +1878,7 @@ const MYTHS = [
     keywords: "tokoloshe south africa zulu night sprite water bed bricks invisible mischief"
   },
   {
-    id: "hamrammr", scene: "yeti", frame: "adinkra", era: "Ethiopian & medieval European lore · merged traditions",
+    id: "hamrammr", scene: "hyena", frame: "tibeb", era: "Ethiopian & medieval European lore · merged traditions",
     obscure: true,
     tint: ["#3c3428", "#c8a878", "#8c3a28"],
     name: "The Bouda & the Were-Hyena", nation: "Ethiopia, Sudan & North Africa", region: "Horn of Africa · the wider Islamic world", type: "world", continent: "africa",
@@ -1091,7 +1896,7 @@ const MYTHS = [
     keywords: "ethiopia sudan bouda werehyena hyena shapeshift blacksmith outcast night islamic obscure"
   },
   {
-    id: "anzil", scene: "hiddenfolk", frame: "tapa", era: "Madagascar highland lore · living tradition",
+    id: "anzil", scene: "smallprints", frame: "lamba", era: "Madagascar highland lore · living tradition",
     obscure: true,
     tint: ["#1c2c26", "#5f8f8b", "#e8b44c"],
     name: "The Kalanoro of the Forest", nation: "Madagascar", region: "Highland Madagascar · the eastern rainforest", type: "world", continent: "africa",
@@ -1109,7 +1914,7 @@ const MYTHS = [
     keywords: "madagascar kalanoro forest little people backward feet fish rainforest waterfall obscure"
   },
   {
-    id: "papatuanuku", scene: "spirits", frame: "tapa", era: "Māori creation tradition · Aotearoa",
+    id: "papatuanuku", scene: "skyearth", frame: "maori", era: "Māori creation tradition · Aotearoa",
     tint: ["#1c3a2c", "#5f8f8b", "#d4a24e"],
     name: "Rangi & Papa, Sky and Earth", nation: "Aotearoa New Zealand", region: "Māori creation tradition", type: "world", continent: "oceania",
     kind: "Creation Parents",
@@ -1126,7 +1931,7 @@ const MYTHS = [
     keywords: "maori new zealand rangi papa sky earth creation tane light dark separation parents"
   },
   {
-    id: "maui-potiki", scene: "hiddenfolk", frame: "tapa", era: "Māori tradition · Aotearoa",
+    id: "maui-potiki", scene: "flounder", frame: "maori", era: "Māori tradition · Aotearoa",
     obscure: true,
     tint: ["#26342c", "#9ab06a", "#d4a24e"],
     name: "Pātiki & the Flounder's Revenge", nation: "Aotearoa New Zealand", region: "Coastal Māori tradition", type: "world", continent: "oceania",
@@ -1144,7 +1949,7 @@ const MYTHS = [
     keywords: "maori flounder snapper shape just so flat fish maui coastal revenge obscure"
   },
   {
-    id: "pele", scene: "princess", frame: "tapa", era: "Hawaiian tradition · living volcano goddess",
+    id: "pele", scene: "volcano", frame: "tapa", era: "Hawaiian tradition · living volcano goddess",
     tint: ["#4a1e14", "#b3492f", "#d4a24e"],
     name: "Pele & the Snow Queen", nation: "Hawai'i (USA)", region: "Big Island · Kīlauea's fire pits", type: "world", continent: "oceania",
     kind: "Volcano Goddess",
@@ -1161,7 +1966,7 @@ const MYTHS = [
     keywords: "hawaii pele volcano goddess fire lava poliahu snow mauna kea kilauea offering"
   },
   {
-    id: "tanarua", scene: "spirits", frame: "tapa", era: "Melanesian kastom tradition · living",
+    id: "tanarua", scene: "banyan", frame: "melanesia", era: "Melanesian kastom tradition · living",
     tint: ["#1a2e36", "#5f8f8b", "#d4a24e"],
     name: "The Tamate & the Masked Spirits", nation: "Vanuatu", region: "Islands of Vanuatu · Malekula", type: "world", continent: "oceania",
     kind: "Masked Ancestor Spirits",
@@ -1178,7 +1983,7 @@ const MYTHS = [
     keywords: "vanuatu tamate mask spirit dance ancestor men house kastom malekula melanesia"
   },
   {
-    id: "debena", scene: "harvest", frame: "tapa", era: "Papuan origin tradition · highlands lore",
+    id: "debena", scene: "pig", frame: "melanesia", era: "Papuan origin tradition · highlands lore",
     tint: ["#2c381e", "#9ab06a", "#d4a24e"],
     name: "The First Pig Feast", nation: "Papua New Guinea", region: "Papua New Guinea highlands", type: "world", continent: "oceania",
     kind: "Origin of the Feast",
@@ -1195,7 +2000,7 @@ const MYTHS = [
     keywords: "papua new guinea pig feast origin gift exchange highland moka wealth bride price"
   },
   {
-    id: "matuku", scene: "crocodile", frame: "tapa", era: "Māori & wider Polynesian hero cycles",
+    id: "matuku", scene: "deeppool", frame: "maori", era: "Māori & wider Polynesian hero cycles",
     obscure: true,
     tint: ["#1c3430", "#5f8f8b", "#d4a24e"],
     name: "The Taniwha of the Deep Pools", nation: "Aotearoa New Zealand", region: "Rivers & harbours of Aotearoa", type: "world", continent: "oceania",
@@ -1213,7 +2018,7 @@ const MYTHS = [
     keywords: "taniwha new zealand water guardian river harbour pool maori waikato protection obscure"
   },
   {
-    id: "rom", scene: "moon", frame: "tapa", era: "Aboriginal Australian songline tradition · living",
+    id: "rom", scene: "sevenstars", frame: "australia", era: "Aboriginal Australian songline tradition · living",
     obscure: true,
     tint: ["#4a3020", "#d4a24e", "#b3492f"],
     name: "The Seven Sisters Across the Sky", nation: "Australia (Aboriginal)", region: "Desert songlines · across the continent", type: "world", continent: "oceania",
@@ -1231,7 +2036,7 @@ const MYTHS = [
     keywords: "australia aboriginal seven sisters pleiades songline orion desert sky waterhole obscure"
   },
   {
-    id: "netat", scene: "sphinx", frame: "tapa", era: "Micronesian island lore · living",
+    id: "netat", scene: "basaltcity", frame: "micronesia", era: "Micronesian island lore · living",
     tint: ["#1a2a3c", "#5f8f8b", "#d4a24e"],
     name: "Sop of Nan Madol", nation: "Micronesia", region: "Pohnpei · the ruins of Nan Madol", type: "world", continent: "oceania",
     kind: "City of Stone",
@@ -1248,7 +2053,7 @@ const MYTHS = [
     keywords: "micronesia pohnpei nan madol stone city basalt magic brothers canal pacific venice"
   },
   {
-    id: "elal", scene: "hero", frame: "engraving", era: "Patagonian Tehuelche tradition · southern tip of the Americas",
+    id: "elal", scene: "swanchild", frame: "patagonia", era: "Patagonian Tehuelche tradition · southern tip of the Americas",
     tint: ["#2a3444", "#c9d6e4", "#e8b44c"],
     name: "Elal, the Child of the Chosen", nation: "Argentina & Chile (Tehuelche)", region: "Patagonia · the far south", type: "world", continent: "americas",
     kind: "Culture Hero Child",
@@ -1265,7 +2070,7 @@ const MYTHS = [
     keywords: "patagonia elal tehuelche child animals fire bow hunt guanaco steppe argentina chile"
   },
   {
-    id: "wendingo", scene: "yeti", frame: "formline", era: "Algonquian winter lore · northern forests",
+    id: "wendingo", scene: "winterforest", frame: "woodland", era: "Algonquian winter lore · northern forests",
     tint: ["#22303c", "#c9d6e4", "#c94f3a"],
     name: "The Wendigo of the Winter Hunger", nation: "Canada & USA (Algonquian peoples)", region: "Northern forests · the subarctic winter", type: "world", continent: "americas",
     kind: "Hunger Spirit",
@@ -1282,7 +2087,7 @@ const MYTHS = [
     keywords: "wendigo winter hunger cannibalism giant ice algonquian canada forest famine monster"
   },
   {
-    id: "kachina", scene: "drums", frame: "greca", era: "Pueblo ceremonial tradition · living, the US Southwest",
+    id: "kachina", scene: "raincloud", frame: "pueblo", era: "Pueblo ceremonial tradition · living, the US Southwest",
     tint: ["#3a2418", "#d4a24e", "#b3492f"],
     name: "The Katsina Rain-Bringers", nation: "USA (Pueblo peoples)", region: "Hopi & Zuni country · the desert Southwest", type: "world", continent: "americas",
     kind: "Rain Spirits",
@@ -1299,7 +2104,7 @@ const MYTHS = [
     keywords: "hopi zuni pueblo katsina kachina rain spirit masked dancer kiva monsoon desert southwest"
   },
   {
-    id: "curupira", scene: "hiddenfolk", frame: "engraving", era: "Tupi-Guarani forest lore · Amazon & Atlantic forest",
+    id: "curupira", scene: "backwardfeet", frame: "amazon", era: "Tupi-Guarani forest lore · Amazon & Atlantic forest",
     tint: ["#1c3222", "#88b060", "#e8b44c"],
     name: "The Curupira, Backward Feet", nation: "Brazil", region: "Amazon & Atlantic forests", type: "world", continent: "americas",
     kind: "Forest Guardian",
@@ -1316,7 +2121,7 @@ const MYTHS = [
     keywords: "brazil curupira forest guardian backward feet hunter fire hair tupi guarani amazon"
   },
   {
-    id: "el-dorado", scene: "moon", frame: "greca", era: "Muisca ceremony · transformed by conquest-era legend",
+    id: "el-dorado", scene: "goldraft", frame: "muisca", era: "Muisca ceremony · transformed by conquest-era legend",
     tint: ["#2c3020", "#d4a24e", "#5f8f8b"],
     name: "The Golden One of Lake Guatavita", nation: "Colombia (Muisca)", region: "The highland lakes of the Andes", type: "world", continent: "americas",
     kind: "Rite of Gold",
@@ -1333,7 +2138,7 @@ const MYTHS = [
     keywords: "colombia muisca el dorado gold lake guatavita chief raft offering andes conquistador"
   },
   {
-    id: "sasquatch", scene: "yeti", frame: "formline", era: "Pacific Northwest & continental indigenous lore · living",
+    id: "sasquatch", scene: "giantprint", frame: "nwcoast", era: "Pacific Northwest & continental indigenous lore · living",
     tint: ["#26322a", "#3a6a8c", "#e8b44c"],
     name: "SSásq'ets, the Hairy Giant of the Woods", nation: "Canada & USA (Coast Salish & many nations)", region: "Pacific Northwest · the great forests", type: "world", continent: "americas",
     kind: "Forest Giant",
@@ -1350,7 +2155,7 @@ const MYTHS = [
     keywords: "sasquatch bigfoot forest giant coast salish pacific northwest stsailes hairy woods guardian"
   },
   {
-    id: "estrela", scene: "moon", frame: "greca", era: "Andean highland tradition · living",
+    id: "estrela", scene: "skyllama", frame: "andean", era: "Andean highland tradition · living",
     obscure: true,
     tint: ["#1a2c3a", "#5f8f8b", "#d4a24e"],
     name: "The Llama Constellation", nation: "Peru, Bolivia & Ecuador (Andean peoples)", region: "Andes · the high puna", type: "world", continent: "americas",
@@ -1368,7 +2173,7 @@ const MYTHS = [
     keywords: "andes inca llama constellation milky way dark cloud yacana sky peru bolivia season"
   },
   {
-    id: "ceiba", scene: "spirits", frame: "greca", era: "Mesoamerican & Caribbean tradition · living",
+    id: "ceiba", scene: "worldtree", frame: "meso", era: "Mesoamerican & Caribbean tradition · living",
     obscure: true,
     tint: ["#1c322c", "#5f8f8b", "#d4a24e"],
     name: "The Ceiba, Tree of the Thirteen Heavens", nation: "Mesoamerica & the Caribbean", region: "From Mexico to Cuba · wherever the great ceiba grows", type: "world", continent: "americas",
@@ -1392,7 +2197,7 @@ const MYTHS = [
 
 
   {
-    id: "bakunawa", scene: "serpent", frame: "wave", era: "Pre-colonial Visayas · oral tradition",
+    id: "bakunawa", scene: "mooneater", frame: "banig", era: "Pre-colonial Visayas · oral tradition",
     tint: ["#1a2438", "#5f8f8b", "#d4a24e"],
     name: "Bakunawa & the Seven Moons", nation: "Philippines", region: "Visayas & Hiligaynon country", type: "world", continent: "southeast-asia",
     kind: "Eater of Moons",
@@ -1409,7 +2214,7 @@ const MYTHS = [
     keywords: "philippines visayas sea serpent moon eclipse bakunawa drums pots noise sky swallow islands"
   },
   {
-    id: "bawang", scene: "pumpkin", frame: "kawung", era: "Javanese tale tradition · oral, widely shared",
+    id: "bawang", scene: "pumpkin", frame: "batik", era: "Javanese tale tradition · oral, widely shared",
     tint: ["#3a2a1c", "#d4a24e", "#b3492f"],
     name: "Bawang Putih & Bawang Merah", nation: "Indonesia", region: "Java · Riau tale tradition", type: "world", continent: "southeast-asia",
     kind: "Kindness & Cruelty",
@@ -1426,7 +2231,7 @@ const MYTHS = [
     keywords: "indonesia java sisters kindness cruelty pumpkin treasure river old woman cinderella bawang"
   },
   {
-    id: "kraithong", scene: "crocodile", frame: "lotus", era: "Ayutthaya-era tale · shadow-play repertoire",
+    id: "kraithong", scene: "crocprince", frame: "kranok", era: "Ayutthaya-era tale · shadow-play repertoire",
     tint: ["#2a3018", "#d8b060", "#e8d8a0"],
     name: "Kraithong, the Crocodile Lord", nation: "Thailand & Laos", region: "Chao Phraya riverlands", type: "world", continent: "southeast-asia",
     kind: "Crocodile Sorcerer",
@@ -1443,7 +2248,7 @@ const MYTHS = [
     keywords: "thailand laos crocodile sorcerer river shapeshift kraithong monk charm cave rescue chao phraya"
   },
   {
-    id: "laclong", scene: "egg", frame: "lotus", era: "Red River delta · origin legend of antiquity",
+    id: "laclong", scene: "hundredeggs", frame: "dongson", era: "Red River delta · origin legend of antiquity",
     tint: ["#1e3428", "#d4a24e", "#5f9f8b"],
     name: "Lạc Long Quân & Âu Cơ", nation: "Vietnam", region: "Red River delta · northern mountains", type: "world", continent: "southeast-asia",
     kind: "Origin of a People",
@@ -1460,7 +2265,7 @@ const MYTHS = [
     keywords: "vietnam dragon fairy origin hundred eggs red river mountain sea lac long quan au co ancestors"
   },
   {
-    id: "reamker", scene: "monkey", frame: "temple", era: "Angkorian era · carved at Angkor Wat",
+    id: "reamker", scene: "hanuman", frame: "khmer", era: "Angkorian era · carved at Angkor Wat",
     tint: ["#3a2618", "#d4a24e", "#b3492f"],
     name: "Hanuman of the Ramakerti", nation: "Cambodia", region: "Angkor · the Khmer Ramayana tradition", type: "world", continent: "southeast-asia",
     kind: "Epic & Monkey Warlord",
@@ -1477,7 +2282,7 @@ const MYTHS = [
     keywords: "cambodia khmer ramayana hanuman monkey army bridge angkor sita demon king epic dance"
   },
   {
-    id: "pontianak", scene: "fangs", frame: "kawung", era: "Shared Malay-Indonesian ghost lore · oral tradition",
+    id: "pontianak", scene: "frangipani", frame: "songket", era: "Shared Malay-Indonesian ghost lore · oral tradition",
     tint: ["#2c1a2a", "#8a6fa8", "#d4a24e"],
     name: "The Pontianak", nation: "Indonesia & Malaysia", region: "Kalimantan & the wider archipelago", type: "world", continent: "southeast-asia",
     kind: "Ghost of the Frangipani",
@@ -1494,7 +2299,7 @@ const MYTHS = [
     keywords: "ghost pontianak vampire childbirth frangipani banana grove midnight woman white dress kalimantan"
   },
   {
-    id: "nyai", scene: "princess", frame: "kawung", era: "Mataram-era Java · royal court legend",
+    id: "nyai", scene: "seaqueen", frame: "batik", era: "Mataram-era Java · royal court legend",
     tint: ["#16384a", "#5f8f8b", "#d4a24e"],
     name: "Nyai Roro Kidul, Queen of the Southern Sea", nation: "Indonesia", region: "South coast of Java", type: "world", continent: "southeast-asia",
     kind: "Sea Queen",
@@ -1511,7 +2316,7 @@ const MYTHS = [
     keywords: "java queen southern sea nyai roro kidul green mataram sultan indian ocean palace coast"
   },
   {
-    id: "phayanaga", scene: "serpent", frame: "lotus", era: "Mekong river lore · living tradition",
+    id: "phayanaga", scene: "naga", frame: "kranok", era: "Mekong river lore · living tradition",
     tint: ["#1c2e26", "#5f9f8b", "#e8c878"],
     name: "The Phaya Naga of the Mekong", nation: "Laos & Thailand", region: "Mekong river · Isan & Laos", type: "world", continent: "southeast-asia",
     kind: "River Serpent",
@@ -1528,7 +2333,7 @@ const MYTHS = [
     keywords: "mekong naga river laos thailand isan serpent fireball october full moon festival fisher"
   },
   {
-    id: "manohara", scene: "princess", frame: "lotus", era: "Thai classical dance-drama · court repertoire",
+    id: "manohara", scene: "kinnari", frame: "kranok", era: "Thai classical dance-drama · court repertoire",
     obscure: true,
     tint: ["#3a1e2c", "#c87888", "#e8c878"],
     name: "Manohara, the Kinnari", nation: "Thailand", region: "Siamese classical tradition", type: "world", continent: "southeast-asia",
@@ -1546,7 +2351,7 @@ const MYTHS = [
     keywords: "thailand kinnari manohara bird woman swan maiden bride feather robe dream dance drama obscure"
   },
   {
-    id: "bidasari", scene: "moon", frame: "kawung", era: "Classical hikayat literature · Palembang setting",
+    id: "bidasari", scene: "fishjar", frame: "songket", era: "Classical hikayat literature · Palembang setting",
     obscure: true,
     tint: ["#2a2638", "#8a6fa8", "#d4a24e"],
     name: "Bidasari & the Soul in the Fish", nation: "Indonesia & Malaysia", region: "Palembang · shared hikayat tradition", type: "world", continent: "southeast-asia",
@@ -1566,7 +2371,7 @@ const MYTHS = [
 
   // ---------------- MALAYSIA (batch 2 · 10 more) ----------------
   {
-    id: "si-tanggang", scene: "hero", frame: "batik", era: "Malay Annals folk tale · oral tradition",
+    id: "si-tanggang", scene: "stoneship", frame: "songket", era: "Malay Annals folk tale · oral tradition",
     tint: ["#3a2c1e", "#b3492f", "#d4a24e"],
     name: "Si Tanggang, the Ungrateful Son", nation: "Malaysia", region: "Malay Peninsula · widespread folk tale", type: "malaysia",
     kind: "Curse & Consequence",
@@ -1582,7 +2387,7 @@ const MYTHS = [
     keywords: "si tanggang ungrateful son mother curse stone ship caves malin kundang filial pride storm"
   },
   {
-    id: "batu-menangis", scene: "ogress", frame: "batik", era: "Pahang & Perak folk tale · oral tradition",
+    id: "batu-menangis", scene: "weepingstone", frame: "songket", era: "Pahang & Perak folk tale · oral tradition",
     obscure: true,
     tint: ["#26221a", "#9ab06a", "#d4a24e"],
     name: "The Weeping Stones of Menangis", nation: "Malaysia", region: "Pahang highlands · village legend", type: "malaysia",
@@ -1599,7 +2404,7 @@ const MYTHS = [
     keywords: "weeping stones menangis mother son waiting grief pass rain obscure pahang perak betel"
   },
   {
-    id: "puteri-ledang-well", scene: "princess", frame: "kawung", era: "Melaka court legend · oral tradition",
+    id: "puteri-ledang-well", scene: "wells", frame: "songket", era: "Melaka court legend · oral tradition",
     obscure: true,
     tint: ["#1e2a38", "#5f8f8b", "#d4a24e"],
     name: "The Princess's Seven Wells", nation: "Malaysia", region: "Gunung Ledang · mountain legend", type: "malaysia",
@@ -1616,7 +2421,7 @@ const MYTHS = [
     keywords: "seven wells gunung ledang princess dowry gold silver sultan mahmud impossible bride obscure melaka"
   },
   {
-    id: "hantu-bisu", scene: "hiddenfolk", frame: "batik", era: "Kelantan folk medicine · oral tradition",
+    id: "hantu-bisu", scene: "whisper", frame: "songket", era: "Kelantan folk medicine · oral tradition",
     obscure: true,
     tint: ["#20261e", "#9ab06a", "#d4a24e"],
     name: "Hantu Bisu, the Small Whisper", nation: "Malaysia", region: "Kelantan · bomoh tradition", type: "malaysia",
@@ -1633,7 +2438,7 @@ const MYTHS = [
     keywords: "hantu bisu small whisper shoulder spirit kelantan bomoh whisper temptation dusk obscure iron"
   },
   {
-    id: "mahsuri", scene: "princess", frame: "batik", era: "Langkawi island legend · early 1800s record",
+    id: "mahsuri", scene: "whiteblood", frame: "songket", era: "Langkawi island legend · early 1800s record",
     tint: ["#2b1e26", "#8a6fa8", "#d4a24e"],
     name: "Mahsuri's Seven Generations", nation: "Malaysia", region: "Langkawi · Kedah", type: "malaysia",
     kind: "Dying Curse",
@@ -1649,7 +2454,7 @@ const MYTHS = [
     keywords: "mahsuri langkawi curse white blood seven generations island injustice kedah wrongful"
   },
   {
-    id: "raja-donan", scene: "crocodile", frame: "kawung", era: "Perak river legend · oral tradition",
+    id: "raja-donan", scene: "crocprince", frame: "songket", era: "Perak river legend · oral tradition",
     obscure: true,
     tint: ["#1a2e2a", "#5f8f8b", "#d4a24e"],
     name: "Raja Donan, the Crocodile Prince", nation: "Malaysia", region: "Perak River · boatmen's legend", type: "malaysia",
@@ -1666,7 +2471,7 @@ const MYTHS = [
     keywords: "raja donan crocodile prince perak river cursed king fasting venison tribute boatmen obscure"
   },
   {
-    id: "hantu-jepun-kereta", scene: "spirits", frame: "batik", era: "Modern Malaysian urban legend · 1980s onward",
+    id: "hantu-jepun-kereta", scene: "nightroad", frame: "songket", era: "Modern Malaysian urban legend · 1980s onward",
     obscure: true,
     tint: ["#1d1d26", "#8a6fa8", "#d4a24e"],
     name: "The Hitchhiker of Karak Highway", nation: "Malaysia", region: "Karak Highway · modern urban legend", type: "malaysia",
@@ -1683,7 +2488,7 @@ const MYTHS = [
     keywords: "karak highway hitchhiker ghost road woman urban legend frangipani tunnel night modern obscure"
   },
   {
-    id: "hang-tuah", scene: "hero", frame: "kawung", era: "Sulalatus Salatin & Hikayat Hang Tuah · 17th century",
+    id: "hang-tuah", scene: "keris", frame: "songket", era: "Sulalatus Salatin & Hikayat Hang Tuah · 17th century",
     tint: ["#2a2416", "#d4a24e", "#f0c674"],
     name: "Hang Tuah, Laksamana of Melaka", nation: "Malaysia", region: "Melaka · court epic", type: "malaysia",
     kind: "Peerless Warrior",
@@ -1700,7 +2505,7 @@ const MYTHS = [
     keywords: "hang tuah laksamana melaka admiral taming sari kris jebat duel loyalty warrior brothers epic"
   },
   {
-    id: "puteri-bunian-wedding", scene: "princess", frame: "batik", era: "Malay folk tale · oral tradition",
+    id: "puteri-bunian-wedding", scene: "wedding", frame: "songket", era: "Malay folk tale · oral tradition",
     obscure: true,
     tint: ["#202e26", "#9ab06a", "#d4a24e"],
     name: "The Wedding in the Bunian Wood", nation: "Malaysia", region: "Malay Peninsula · hunter legends", type: "malaysia",
@@ -1717,7 +2522,7 @@ const MYTHS = [
     keywords: "bunian wedding wedding feast hunter golden deer thirty years time slip dance obscure forest invitation"
   },
   {
-    id: "batu-belah", scene: "ogress", frame: "batik", era: "Penang & Kedah legend · oral tradition",
+    id: "batu-belah", scene: "splitrock", frame: "songket", era: "Penang & Kedah legend · oral tradition",
     obscure: true,
     tint: ["#2e2018", "#b3492f", "#d4a24e"],
     name: "Batu Belah Batu Bertangkup", nation: "Malaysia", region: "Penang & Kedah · coastal legend", type: "malaysia",
@@ -1736,7 +2541,7 @@ const MYTHS = [
 
   // ---------------- SOUTHEAST ASIA (batch 2 · 10 more) ----------------
   {
-    id: "maria-labuan", scene: "princess", frame: "tapa", era: "Philippine colonial legend · 19th century record",
+    id: "maria-labuan", scene: "exileboat", frame: "banig", era: "Philippine colonial legend · 19th century record",
     tint: ["#241e2e", "#8a6fa8", "#d4a24e"],
     name: "Maria Labuan, the Banished Maiden", nation: "Philippines", region: "Mindanao · Bagobo & colonial legend", type: "world", continent: "southeast-asia",
     kind: "Exile & Return",
@@ -1752,7 +2557,7 @@ const MYTHS = [
     keywords: "maria labuan maiden banished island crabs rain mindanao bagobo exile monsoon return priestess"
   },
   {
-    id: "tala-star", scene: "spirits", frame: "tapa", era: "Tagalog oral tradition · pre-colonial",
+    id: "tala-star", scene: "starmaiden", frame: "banig", era: "Tagalog oral tradition · pre-colonial",
     obscure: true,
     tint: ["#181f2e", "#5f8f8b", "#d4a24e"],
     name: "Tala, Bathala's Bright Daughter", nation: "Philippines", region: "Luzon · Tagalog sky tradition", type: "world", continent: "southeast-asia",
@@ -1769,7 +2574,7 @@ const MYTHS = [
     keywords: "tala bathala morning star tagalog philippines luzon fisherman dawn bright daughter obscure venus"
   },
   {
-    id: "preah-thong", scene: "princess", frame: "temple", era: "Cambodian foundation legend · chronicled c. 1600s",
+    id: "preah-thong", scene: "naga", frame: "khmer", era: "Cambodian foundation legend · chronicled c. 1600s",
     tint: ["#1e2a24", "#9ab06a", "#d4a24e"],
     name: "Preah Thong & the Naga Princess", nation: "Cambodia", region: "Kok Thlok · foundation legend", type: "world", continent: "southeast-asia",
     kind: "Founding Marriage",
@@ -1785,7 +2590,7 @@ const MYTHS = [
     keywords: "preah thong neang neak naga princess cambodia foundation wedding khmer procession sea land"
   },
   {
-    id: "judge-rabbit", scene: "monkey", frame: "temple", era: "Khmer & Lao oral tradition · jataka-descended",
+    id: "judge-rabbit", scene: "rabbit", frame: "khmer", era: "Khmer & Lao oral tradition · jataka-descended",
     obscure: true,
     tint: ["#26221c", "#9ab06a", "#d4a24e"],
     name: "The Judge Rabbit's Last Case", nation: "Cambodia & Laos", region: "Temple and village · wise-hare cycle", type: "world", continent: "southeast-asia",
@@ -1802,7 +2607,7 @@ const MYTHS = [
     keywords: "judge rabbit khmer laos wise hare court banyan crocodile ox fairness clever obscure jataka"
   },
   {
-    id: "nang-tani", scene: "princess", frame: "lotus", era: "Thai folk legend · oral tradition",
+    id: "nang-tani", scene: "bananaghost", frame: "kranok", era: "Thai folk legend · oral tradition",
     tint: ["#22301e", "#9ab06a", "#d4a24e"],
     name: "Nang Tani, the Banana Ghost Bride", nation: "Thailand", region: "Central Thailand · banana-grove legend", type: "world", continent: "southeast-asia",
     kind: "Green Bride",
@@ -1818,7 +2623,7 @@ const MYTHS = [
     keywords: "nang tani banana ghost bride thai grove desire green illusion red cloth respect tree"
   },
   {
-    id: "rice-mother", scene: "harvest", frame: "lotus", era: "Vietnamese village legend · oral tradition",
+    id: "rice-mother", scene: "ricesheaf", frame: "dongson", era: "Vietnamese village legend · oral tradition",
     obscure: true,
     tint: ["#2a2618", "#d4a24e", "#9ab06a"],
     name: "The Rice Mother of the Red River", nation: "Vietnam", region: "Red River Delta · farming legend", type: "world", continent: "southeast-asia",
@@ -1835,7 +2640,7 @@ const MYTHS = [
     keywords: "rice mother red river delta vietnam seed swallowed grain sacrifice harvest sheaf obscure invaders"
   },
   {
-    id: "golden-goose-lao", scene: "feather", frame: "lotus", era: "Lao court legend · jataka tradition",
+    id: "golden-goose-lao", scene: "goose", frame: "kranok", era: "Lao court legend · jataka tradition",
     obscure: true,
     tint: ["#262e1c", "#d4a24e", "#9ab06a"],
     name: "The Golden Goose of the Mekong", nation: "Laos", region: "Luang Prabang · Mekong legend", type: "world", continent: "southeast-asia",
@@ -1852,7 +2657,7 @@ const MYTHS = [
     keywords: "golden goose laos mekong luang prabang feathers monks greed generosity jataka obscure rapids"
   },
   {
-    id: "thirtyseven-nats", scene: "spirits", frame: "wave", era: "Burmese nat tradition · oral record",
+    id: "thirtyseven-nats", scene: "popa", frame: "myanmar", era: "Burmese nat tradition · oral record",
     tint: ["#1f2430", "#5f8f8b", "#d4a24e"],
     name: "The Thirty-Seven Nats of Mount Popa", nation: "Myanmar", region: "Mount Popa · nat belief tradition", type: "world", continent: "southeast-asia",
     kind: "Host of Spirits",
@@ -1869,7 +2674,7 @@ const MYTHS = [
     keywords: "thirty-seven nats mount popa burma myanmar spirits wronged dead shrine festival luck volcano"
   },
   {
-    id: "sang-nila-bargain", scene: "serpent", frame: "batik", era: "Singapore straits legend · oral tradition",
+    id: "sang-nila-bargain", scene: "crownsea", frame: "songket", era: "Singapore straits legend · oral tradition",
     obscure: true,
     tint: ["#1c2a30", "#5f8f8b", "#d4a24e"],
     name: "Sang Nila's Sea-Spirit Bargain", nation: "Singapore & Malaysia", region: "Singapore straits · founding legend", type: "world", continent: "southeast-asia",
@@ -1886,7 +2691,7 @@ const MYTHS = [
     keywords: "sang nila utama singapura lion sea spirit bargain straits founding storm crown obscure merlion"
   },
   {
-    id: "aung-nat-tree", scene: "harvest", frame: "lotus", era: "Shan states folk tale · oral tradition",
+    id: "aung-nat-tree", scene: "boleaf", frame: "myanmar", era: "Shan states folk tale · oral tradition",
     obscure: true,
     tint: ["#231f2e", "#8a6fa8", "#d4a24e"],
     name: "The Bo Tree That Grants Iron Skin", nation: "Myanmar & Shan states", region: "Shan hills · village bodhi legend", type: "world", continent: "southeast-asia",
@@ -1905,7 +2710,7 @@ const MYTHS = [
 
   // ---------------- ASIA (batch 2 · 10 more) ----------------
   {
-    id: "moon-rabbit", scene: "rabbit", frame: "sumie", era: "Buddhist Jataka tale · East Asian spread",
+    id: "moon-rabbit", scene: "moonrabbit", frame: "china", era: "Buddhist Jataka tale · East Asian spread",
     tint: ["#1c2230", "#5f8f8b", "#d4a24e"],
     name: "The Rabbit in the Moon", nation: "China, Japan & Korea", region: "East Asia · Buddhist jataka tradition", type: "world", continent: "asia",
     kind: "Selfless Sacrifice",
@@ -1921,7 +2726,7 @@ const MYTHS = [
     keywords: "moon rabbit jataka sakka selfless sacrifice rice cake elixir east asia mid autumn festival china japan korea"
   },
   {
-    id: "chang-e", scene: "moon", frame: "sumie", era: "Chinese classical myth · Han dynasty texts",
+    id: "chang-e", scene: "moonpalace", frame: "china", era: "Chinese classical myth · Han dynasty texts",
     tint: ["#181d2e", "#5f8f8b", "#d4a24e"],
     name: "Chang'e, Lady of the Moon Palace", nation: "China", region: "Heavenly court · classical myth", type: "world", continent: "asia",
     kind: "Sky Exile",
@@ -1937,7 +2742,7 @@ const MYTHS = [
     keywords: "chang e houyi archer moon palace elixir immortality mid autumn china mooncake cassia jade rabbit"
   },
   {
-    id: "momotaro", scene: "hero", frame: "sumie", era: "Edo-period Japanese folk tale · widely printed 1700s",
+    id: "momotaro", scene: "peach", frame: "japan", era: "Edo-period Japanese folk tale · widely printed 1700s",
     tint: ["#2a1c22", "#b3492f", "#d4a24e"],
     name: "Momotaro, the Peach-Born Boy", nation: "Japan", region: "Okayama · Edo folk tale", type: "world", continent: "asia",
     kind: "Peach-Born Champion",
@@ -1953,7 +2758,7 @@ const MYTHS = [
     keywords: "momotaro peach boy japan okayama onigashima demons dog monkey pheasant dumpling edo folk hero"
   },
   {
-    id: "urashima-taro", scene: "horse", frame: "sumie", era: "Man'yōshū era tale · Japanese classical record",
+    id: "urashima-taro", scene: "turtlebox", frame: "japan", era: "Man'yōshū era tale · Japanese classical record",
     tint: ["#1a2430", "#5f8f8b", "#d4a24e"],
     name: "Urashima Taro and the Dragon Palace", nation: "Japan", region: "Shizuoka coast · classical legend", type: "world", continent: "asia",
     kind: "Time's Deep Water",
@@ -1969,7 +2774,7 @@ const MYTHS = [
     keywords: "urashima taro dragon palace otohime turtle time slip japan box three hundred years fisherman sea"
   },
   {
-    id: "aravan-krishna", scene: "princess", frame: "lotus", era: "Tamil folk tradition · temple festival legend",
+    id: "aravan-krishna", scene: "diya", frame: "india", era: "Tamil folk tradition · temple festival legend",
     obscure: true,
     tint: ["#2e1c2a", "#8a6fa8", "#d4a24e"],
     name: "Aravan & the One Night of Mohini", nation: "India", region: "Tamil Nadu · Koothandavar temple tradition", type: "world", continent: "asia",
@@ -1986,7 +2791,7 @@ const MYTHS = [
     keywords: "aravan mohini krishna tamil koothandavar koovagam transgender marriage sacrifice one night india obscure festival"
   },
   {
-    id: "baital-vetal", scene: "spirits", frame: "lotus", era: "Vetala Panchavimshati · Sanskrit story cycle",
+    id: "baital-vetal", scene: "vetaltree", frame: "india", era: "Vetala Panchavimshati · Sanskrit story cycle",
     obscure: true,
     tint: ["#1f1e2e", "#8a6fa8", "#d4a24e"],
     name: "The Twenty-Five Tales of the Baital", nation: "India", region: "Sanskrit storytelling cycle · vetala tales", type: "world", continent: "asia",
@@ -2004,7 +2809,7 @@ const MYTHS = [
     keywords: "baital vetala vikram corpse riddle twenty five tales banyan sorcerer sanskrit india obscure vampire"
   },
   {
-    id: "garuda-golden-wings", scene: "feather", frame: "wave", era: "Buddhist & Hindu tradition · across Asia",
+    id: "garuda-golden-wings", scene: "goldenbird", frame: "himalaya", era: "Buddhist & Hindu tradition · across Asia",
     obscure: true,
     tint: ["#2e2418", "#d4a24e", "#f0c674"],
     name: "The Golden-Winged King of Birds", nation: "Nepal & Tibet", region: "Himalayan Buddhist art · garuda tradition", type: "world", continent: "asia",
@@ -2021,7 +2826,7 @@ const MYTHS = [
     keywords: "garuda golden wings nepal tibet buddha mount naga rooftop protection himalaya obscure bird king"
   },
   {
-    id: "jinn-ring-solomon", scene: "spirits", frame: "hiero", era: "Middle Eastern & Islamic tradition · Quran and commentary",
+    id: "jinn-ring-solomon", scene: "brassflask", frame: "islamic", era: "Middle Eastern & Islamic tradition · Quran and commentary",
     obscure: true,
     tint: ["#1f2a24", "#9ab06a", "#d4a24e"],
     name: "Solomon's Ring and the Jinn of Brass", nation: "Middle East", region: "Jerusalem & the jinn world · Islamic tradition", type: "world", continent: "asia",
@@ -2038,7 +2843,7 @@ const MYTHS = [
     keywords: "solomon ring jinn brass bottle islam quran wind birds hoopoe sheba wishes prophet king obscure"
   },
   {
-    id: "klementje-vila", scene: "hiddenfolk", frame: "knot", era: "Slavic & Balkan tradition · oral record",
+    id: "klementje-vila", scene: "windpeaks", frame: "slavic", era: "Slavic & Balkan tradition · oral record",
     obscure: true,
     tint: ["#1e2430", "#5f8f8b", "#d4a24e"],
     name: "The Vilas of the Mountain Wind", nation: "Slavic & Balkan world", region: "Carpathians & the Balkans · vila belief", type: "world", continent: "asia",
@@ -2055,7 +2860,7 @@ const MYTHS = [
     keywords: "vila vilas slavic balkan wind women mountain dance cloak wings well oath storm obscure carpathian"
   },
   {
-    id: "shahmaran-kurdish", scene: "serpent", frame: "hiero", era: "Kurdish & Anatolian legend · oral epic",
+    id: "shahmaran-kurdish", scene: "crownedserpent", frame: "kilim", era: "Kurdish & Anatolian legend · oral epic",
     obscure: true,
     tint: ["#22301e", "#9ab06a", "#d4a24e"],
     name: "Shahmaran, Queen of Serpents", nation: "Kurdish & Anatolian world", region: "Tarsus & the Taurus mountains · snake epic", type: "world", continent: "asia",
@@ -2074,7 +2879,7 @@ const MYTHS = [
 
   // ---------------- EUROPE (batch 2 · 10 more) ----------------
   {
-    id: "roland-blasphemers-bell", scene: "hero", frame: "engraving", era: "Frankish chanson de geste · 11th-12th century",
+    id: "roland-blasphemers-bell", scene: "horn", frame: "woodcut", era: "Frankish chanson de geste · 11th-12th century",
     tint: ["#241e1a", "#b3492f", "#d4a24e"],
     name: "Roland and the Horn of Roncevaux", nation: "France", region: "Roncevaux Pass · Song of Roland", type: "world", continent: "europe",
     kind: "Tragic Valor",
@@ -2090,7 +2895,7 @@ const MYTHS = [
     keywords: "roland olifant horn roncevaux charlemagne paladin pass ambush pride song of roland france epic"
   },
   {
-    id: "faust-bargain", scene: "sphinx", frame: "engraving", era: "German chapbook legend · 1587 onward",
+    id: "faust-bargain", scene: "hourglass", frame: "woodcut", era: "German chapbook legend · 1587 onward",
     tint: ["#1f1a2e", "#8a6fa8", "#d4a24e"],
     name: "Doctor Faustus and the Twenty-Four Years", nation: "Germany", region: "Wittenberg & the wider Empire · Faust tradition", type: "world", continent: "europe",
     kind: "Damned Bargain",
@@ -2106,7 +2911,7 @@ const MYTHS = [
     keywords: "faust faustus mephostophiles devil bargain soul germany wittenberg helen twenty four years scholar"
   },
   {
-    id: "huldra-forest-bride", scene: "princess", frame: "knot", era: "Scandinavian folk legend · oral tradition",
+    id: "huldra-forest-bride", scene: "huldra", frame: "norse", era: "Scandinavian folk legend · oral tradition",
     obscure: true,
     tint: ["#1e2a1f", "#9ab06a", "#d4a24e"],
     name: "The Huldra's Hollow Back", nation: "Norway & Sweden", region: "The boreal forest · huldra tales", type: "world", continent: "europe",
@@ -2123,7 +2928,7 @@ const MYTHS = [
     keywords: "huldra hulder forest woman tail hollow back norway sweden woodsman courtesy troll obscure bride"
   },
   {
-    id: "golem-prague", scene: "sphinx", frame: "engraving", era: "Prague Jewish legend · 19th century compilation",
+    id: "golem-prague", scene: "golem", frame: "papercut", era: "Prague Jewish legend · 19th century compilation",
     tint: ["#22201a", "#d4a24e", "#f0c674"],
     name: "The Golem of Prague", nation: "Czech lands (Bohemia)", region: "Prague's Jewish Town · Rabbi Loew legend", type: "world", continent: "europe",
     kind: "Made Protector",
@@ -2139,7 +2944,7 @@ const MYTHS = [
     keywords: "golem prague rabbi loew clay shem emet met pogrom defender attic synagogue bohemian jewish"
   },
   {
-    id: "selkie-seal-bride", scene: "horse", frame: "knot", era: "Scottish & Faroese folk ballad · oral tradition",
+    id: "selkie-seal-bride", scene: "seal", frame: "insular", era: "Scottish & Faroese folk ballad · oral tradition",
     tint: ["#1a222e", "#5f8f8b", "#d4a24e"],
     name: "The Selkie's Stolen Skin", nation: "Scotland & the Faroe Islands", region: "Northern isles · selkie tradition", type: "world", continent: "europe",
     kind: "Seal Bride",
@@ -2155,7 +2960,7 @@ const MYTHS = [
     keywords: "selkie seal skin stolen bride orkney shetland faroe fisherman marriage sea return children scotland"
   },
   {
-    id: "chained-lady-andromeda", scene: "princess", frame: "meander", era: "Greek myth via Ovid's Metamorphoses",
+    id: "chained-lady-andromeda", scene: "chainedrock", frame: "greek", era: "Greek myth via Ovid's Metamorphoses",
     obscure: true,
     tint: ["#1e2030", "#5f8f8b", "#d4a24e"],
     name: "Andromeda and the Sea-Fed Monster", nation: "Greece (ancient)", region: "Joppa coast · Greek myth", type: "world", continent: "europe",
@@ -2172,7 +2977,7 @@ const MYTHS = [
     keywords: "andromeda cassiopeia cetus perseus chained rock sea monster joppa greece constellation boasting ovid"
   },
   {
-    id: "wandering-jew", scene: "hero", frame: "engraving", era: "Medieval European legend · 13th century onward",
+    id: "wandering-jew", scene: "staffroad", frame: "woodcut", era: "Medieval European legend · 13th century onward",
     obscure: true,
     tint: ["#26221c", "#b3492f", "#d4a24e"],
     name: "The Wandering Pilgrim", nation: "Medieval Europe", region: "The long roads of Christendom · legend", type: "world", continent: "europe",
@@ -2189,7 +2994,7 @@ const MYTHS = [
     keywords: "wandering jew pilgrim eternal road curse medieval europe tarry time plague forever obscure via dolorosa"
   },
   {
-    id: "herla-king-fairy", scene: "horse", frame: "knot", era: "Walter Map's De Nugis Curialium · 12th century",
+    id: "herla-king-fairy", scene: "rider", frame: "insular", era: "Walter Map's De Nugis Curialium · 12th century",
     obscure: true,
     tint: ["#1f222e", "#8a6fa8", "#d4a24e"],
     name: "King Herla's Three-Century Ride", nation: "England & Wales", region: "The Welsh borders · Walter Map's court tale", type: "world", continent: "europe",
@@ -2206,7 +3011,7 @@ const MYTHS = [
     keywords: "king herla fairy ride dwarf chalice blood three centuries wild hunt walter map welsh borders obscure"
   },
   {
-    id: "dempsey-witch-horse", scene: "ogress", frame: "knot", era: "British legend · recorded in Early Modern pamphlets",
+    id: "dempsey-witch-horse", scene: "hagcave", frame: "insular", era: "British legend · recorded in Early Modern pamphlets",
     obscure: true,
     tint: ["#221c26", "#8a6fa8", "#d4a24e"],
     name: "Black Annis of the Dane Hills", nation: "England", region: "Leicestershire · Dane Hills legend", type: "world", continent: "europe",
@@ -2223,7 +3028,7 @@ const MYTHS = [
     keywords: "black annis dane hills leicestershire winter hag claws window oak den cat may day obscure england"
   },
   {
-    id: "swan-knights-lake", scene: "feather", frame: "knot", era: "Lohengrin tradition · medieval German romance",
+    id: "swan-knights-lake", scene: "swanboat", frame: "woodcut", era: "Lohengrin tradition · medieval German romance",
     obscure: true,
     tint: ["#1a2630", "#5f8f8b", "#d4a24e"],
     name: "The Knight of the Swan", nation: "Germany & the Low Countries", region: "The Rhine and Antwerp · Lohengrin cycle", type: "world", continent: "europe",
@@ -2242,7 +3047,7 @@ const MYTHS = [
 
   // ---------------- AFRICA (batch 2 · 10 more) ----------------
   {
-    id: "anansi-tiger-stories", scene: "spider", frame: "adinkra", era: "Akan oral tradition · old telling",
+    id: "anansi-tiger-stories", scene: "spiderbox", frame: "kente", era: "Akan oral tradition · old telling",
     tint: ["#262218", "#d4a24e", "#f0c674"],
     name: "Anansi Buys All the Stories", nation: "Ghana", region: "Akan country · Ashanti tradition", type: "world", continent: "africa",
     kind: "Clever Purchase",
@@ -2258,7 +3063,7 @@ const MYTHS = [
     keywords: "anansi stories nyame sky god python hornets leopard akan ashanti ghana bargain spider clever"
   },
   {
-    id: "mwanamuti-swan", scene: "moon", frame: "adinkra", era: "Swahili coast oral tradition · old telling",
+    id: "mwanamuti-swan", scene: "dhow", frame: "swahili", era: "Swahili coast oral tradition · old telling",
     obscure: true,
     tint: ["#1e2a2a", "#5f8f8b", "#d4a24e"],
     name: "The Dhow That Sailed Into the Stars", nation: "Tanzania & Zanzibar", region: "Swahili coast · dhow-sailor legend", type: "world", continent: "africa",
@@ -2275,7 +3080,7 @@ const MYTHS = [
     keywords: "dhow star voyage swahili zanzibar navigator monsoon starlight iron uncharted said bin juma obscure"
   },
   {
-    id: "mami-oba-river", scene: "spirits", frame: "adinkra", era: "Yoruba orisha tradition · old telling",
+    id: "mami-oba-river", scene: "whirlwind", frame: "adire", era: "Yoruba orisha tradition · old telling",
     obscure: true,
     tint: ["#2a1e2e", "#8a6fa8", "#d4a24e"],
     name: "Oya, Whirlwind Wife of the Niger", nation: "Nigeria", region: "Niger River · Yoruba orisha tradition", type: "world", continent: "africa",
@@ -2292,7 +3097,7 @@ const MYTHS = [
     keywords: "oya whirlwind niger nine rivers orisha yoruba storm shango cemetery market change nigeria goddess"
   },
   {
-    id: "kaggen-mantis", scene: "monkey", frame: "adinkra", era: "San oral tradition · hunter's telling",
+    id: "kaggen-mantis", scene: "mantis", frame: "san", era: "San oral tradition · hunter's telling",
     obscure: true,
     tint: ["#2a2418", "#d4a24e", "#9ab06a"],
     name: "Kaggen, the Trickster Mantis", nation: "San peoples (Southern Africa)", region: "Kalahari & Drakensberg · San myth-cycle", type: "world", continent: "africa",
@@ -2309,7 +3114,7 @@ const MYTHS = [
     keywords: "kaggen mantis san bushmen kalahari drakensberg eland trickster creator rock art painted obscure"
   },
   {
-    id: "sundiata-griot", scene: "hero", frame: "adinkra", era: "Manden Kurufaba epic · griot recitation",
+    id: "sundiata-griot", scene: "lion", frame: "bogolan", era: "Manden Kurufaba epic · griot recitation",
     tint: ["#2b2018", "#d4a24e", "#b3492f"],
     name: "Sundiata, the Lion King of Mali", nation: "Mali & Guinea", region: "Manden · Epic of Sundiata", type: "world", continent: "africa",
     kind: "Disabled Conqueror",
@@ -2325,7 +3130,7 @@ const MYTHS = [
     keywords: "sundiata lion king mali epic griot soumaoro sorcerer krina crippled iron rod empire charter"
   },
   {
-    id: "zulu-unyonkulu", scene: "ogress", frame: "adinkra", era: "Zulu oral tradition · old telling",
+    id: "zulu-unyonkulu", scene: "hungryground", frame: "ndebele", era: "Zulu oral tradition · old telling",
     obscure: true,
     tint: ["#2a1a1a", "#b3492f", "#d4a24e"],
     name: "Unyonkulu, the Earth That Eats Back", nation: "South Africa", region: "KwaZulu-Natal · Zulu earth-lore", type: "world", continent: "africa",
@@ -2342,7 +3147,7 @@ const MYTHS = [
     keywords: "unyonkulu earth devourer zulu sinkhole grave ancestor cattle beads natal hunger obscure ground"
   },
   {
-    id: "akuj-valley", scene: "harvest", frame: "adinkra", era: "Turkana oral tradition · old telling",
+    id: "akuj-valley", scene: "cattle", frame: "beads", era: "Turkana oral tradition · old telling",
     obscure: true,
     tint: ["#2a2018", "#d4a24e", "#b3492f"],
     name: "Akuj and the Herd That Fell From Heaven", nation: "Kenya & South Sudan", region: "Turkana country · cattle creation tale", type: "world", continent: "africa",
@@ -2359,7 +3164,7 @@ const MYTHS = [
     keywords: "akuj turkana cattle sky rope heaven herd drought kenya south sudan creation obscure cut"
   },
   {
-    id: "tell-el-amarna-scribe", scene: "sphinx", frame: "hiero", era: "Egyptian Middle Kingdom teaching · known texts",
+    id: "tell-el-amarna-scribe", scene: "donkey", frame: "egypt", era: "Egyptian Middle Kingdom teaching · known texts",
     obscure: true,
     tint: ["#2a2418", "#d4a24e", "#f0c674"],
     name: "Khun-Anup, the Eloquent Peasant", nation: "Egypt (ancient)", region: "Thebes · Middle Kingdom literature", type: "world", continent: "africa",
@@ -2376,7 +3181,7 @@ const MYTHS = [
     keywords: "khun anup eloquent peasant egypt justice petitions rensi pharaoh middle kingdom speeches scribe obscure"
   },
   {
-    id: "zamani-migmat", scene: "harvest", frame: "hiero", era: "Ethiopian highland legend · church record",
+    id: "zamani-migmat", scene: "saints", frame: "tibeb", era: "Ethiopian highland legend · church record",
     obscure: true,
     tint: ["#1f2a1e", "#9ab06a", "#d4a24e"],
     name: "The Nine Saints Who Freed the Hyenas", nation: "Ethiopia", region: "Tigray highlands · church founding legend", type: "world", continent: "africa",
@@ -2394,7 +3199,7 @@ const MYTHS = [
     keywords: "nine saints ethiopia hyena tigray harar monastery bread pact highlands tamed cliff obscure"
   },
   {
-    id: "mbembe-forest-queen", scene: "spider", frame: "adinkra", era: "Fang oral tradition · old telling",
+    id: "mbembe-forest-queen", scene: "spider", frame: "kuba", era: "Fang oral tradition · old telling",
     obscure: true,
     tint: ["#1e2a1e", "#9ab06a", "#d4a24e"],
     name: "Nnanga the Spider's Forest Charter", nation: "Equatorial Africa", region: "Fang country · forest-trickster cycle", type: "world", continent: "africa",
@@ -2413,7 +3218,7 @@ const MYTHS = [
 
   // ---------------- OCEANIA (batch 2 · 10 more) ----------------
   {
-    id: "tangaroa-canoe", scene: "serpent", frame: "tapa", era: "Polynesian tradition · old telling",
+    id: "tangaroa-canoe", scene: "canoe", frame: "tapa", era: "Polynesian tradition · old telling",
     tint: ["#16222e", "#5f8f8b", "#d4a24e"],
     name: "Tangaroa, Father of the Sea Roads", nation: "Cook Islands & French Polynesia", region: "The ocean roads · Polynesian tradition", type: "world", continent: "oceania",
     kind: "Ocean Father",
@@ -2429,7 +3234,7 @@ const MYTHS = [
     keywords: "tangaroa ocean father polynesia canoe voyaging sea roads atua tide fish cook islands navigation"
   },
   {
-    id: "tane-maui-rope", scene: "hero", frame: "tapa", era: "Maori oral tradition · old telling",
+    id: "tane-maui-rope", scene: "sunrope", frame: "maori", era: "Maori oral tradition · old telling",
     obscure: true,
     tint: ["#1e2a1e", "#9ab06a", "#d4a24e"],
     name: "Māui and the Rope of Heaven", nation: "Aotearoa New Zealand", region: "Te Ika-a-Māui · Māori tradition", type: "world", continent: "oceania",
@@ -2446,7 +3251,7 @@ const MYTHS = [
     keywords: "maui sun rope sisters hair noose tama nui te ra slow day maori aotearoa jawbone hero obscure"
   },
   {
-    id: "hine-nui-te-po", scene: "moon", frame: "tapa", era: "Maori oral tradition · old telling",
+    id: "hine-nui-te-po", scene: "fantail", frame: "maori", era: "Maori oral tradition · old telling",
     obscure: true,
     tint: ["#1a1420", "#8a6fa8", "#d4a24e"],
     name: "Hine-nui-te-Pō, the Great Woman of Night", nation: "Aotearoa New Zealand", region: "Te Pō · Māori tradition", type: "world", continent: "oceania",
@@ -2463,7 +3268,7 @@ const MYTHS = [
     keywords: "hine nui te po night death goddess maui fantail immortality door maori aotearoa dawn maiden obscure"
   },
   {
-    id: "kava-ceremony-fei", scene: "harvest", frame: "tapa", era: "Fijian & Vanuatu tradition · old telling",
+    id: "kava-ceremony-fei", scene: "kavabowl", frame: "tapa", era: "Fijian & Vanuatu tradition · old telling",
     obscure: true,
     tint: ["#20261e", "#9ab06a", "#d4a24e"],
     name: "The First Kava and the Patient Chief", nation: "Fiji & Vanuatu", region: "The kava rings · island tradition", type: "world", continent: "oceania",
@@ -2480,7 +3285,7 @@ const MYTHS = [
     keywords: "kava yaqona origin ceremony fiji vanuatu chief patience peace root grave sacrifice obscure pacific"
   },
   {
-    id: "hawaiian-menehune", scene: "hiddenfolk", frame: "tapa", era: "Hawaiian oral tradition · early written record",
+    id: "hawaiian-menehune", scene: "fishpond", frame: "tapa", era: "Hawaiian oral tradition · early written record",
     tint: ["#1e2e26", "#9ab06a", "#d4a24e"],
     name: "The Menehune's One-Night Fishpond", nation: "Hawai'i (USA)", region: "Kaua'i · menehune tradition", type: "world", continent: "oceania",
     kind: "Night Builders",
@@ -2496,7 +3301,7 @@ const MYTHS = [
     keywords: "menehune hawaii kauai fishpond alekoko one night builders little folk wall stones hidden ancestors"
   },
   {
-    id: "rorotua-blue-lake", scene: "serpent", frame: "tapa", era: "Te Arawa oral tradition · old telling",
+    id: "rorotua-blue-lake", scene: "deeppool", frame: "maori", era: "Te Arawa oral tradition · old telling",
     obscure: true,
     tint: ["#182430", "#5f8f8b", "#d4a24e"],
     name: "The Taniwha Who dug Lake Rotorua", nation: "Aotearoa New Zealand", region: "Rotorua · Te Arawa tradition", type: "world", continent: "oceania",
@@ -2513,7 +3318,7 @@ const MYTHS = [
     keywords: "taniwha lake rotorua te arawa tail dug basin steam geothermal sighs garden maori obscure"
   },
   {
-    id: "melanesia-cargo-cult", scene: "spirits", frame: "tapa", era: "Melanesian tradition · mid-20th century onward",
+    id: "melanesia-cargo-cult", scene: "plane", frame: "melanesia", era: "Melanesian tradition · mid-20th century onward",
     obscure: true,
     tint: ["#20241e", "#9ab06a", "#d4a24e"],
     name: "John Frum and the Plane From Tanna", nation: "Vanuatu", region: "Tanna island · cargo tradition", type: "world", continent: "oceania",
@@ -2530,7 +3335,7 @@ const MYTHS = [
     keywords: "john frum tanna vanuatu cargo cult plane runway spirit messiah american new gods obscure military"
   },
   {
-    id: "chatham-moriori-covenant", scene: "harvest", frame: "tapa", era: "Moriori tradition · Rekohu record",
+    id: "chatham-moriori-covenant", scene: "staff", frame: "rekohu", era: "Moriori tradition · Rekohu record",
     obscure: true,
     tint: ["#1e2226", "#5f8f8b", "#d4a24e"],
     name: "Nunuku's Covenant Against Killing", nation: "Aotearoa New Zealand (Rēkohu)", region: "Chatham Islands · Moriori tradition", type: "world", continent: "oceania",
@@ -2547,7 +3352,7 @@ const MYTHS = [
     keywords: "moriori nunuku covenant chatham rekohu peace no killing tenetawai duel 1835 invasion obscure"
   },
   {
-    id: "papua-tumbuna-ancestors", scene: "spirits", frame: "tapa", era: "Papua New Guinea highlands · oral record",
+    id: "papua-tumbuna-ancestors", scene: "yams", frame: "melanesia", era: "Papua New Guinea highlands · oral record",
     obscure: true,
     tint: ["#221e2a", "#8a6fa8", "#d4a24e"],
     name: "The First Pig Feast of the Ancestors", nation: "Papua New Guinea", region: "Highlands · tumbuna traditions", type: "world", continent: "oceania",
@@ -2564,7 +3369,7 @@ const MYTHS = [
     keywords: "tumbuna pig feast ancestors papua new guinea highlands garden taro rent fertility payment obscure"
   },
   {
-    id: "torres-strait-zogo", scene: "spirits", frame: "tapa", era: "Torres Strait Islands tradition · oral record",
+    id: "torres-strait-zogo", scene: "turtle", frame: "torres", era: "Torres Strait Islands tradition · oral record",
     obscure: true,
     tint: ["#1a2626", "#5f8f8b", "#d4a24e"],
     name: "The Bomai-Zogo Turtle-God of the Straits", nation: "Australia (Torres Strait Islands)", region: "Torres Strait · sacred turtle cult", type: "world", continent: "oceania",
@@ -2583,7 +3388,7 @@ const MYTHS = [
 
   // ---------------- THE AMERICAS (batch 2 · 10 more) ----------------
   {
-    id: "raven-steals-light", scene: "feather", frame: "formline", era: "Pacific Northwest oral tradition · old telling",
+    id: "raven-steals-light", scene: "raven", frame: "nwcoast", era: "Pacific Northwest oral tradition · old telling",
     tint: ["#161e28", "#5f8f8b", "#d4a24e"],
     name: "Raven Steals the Daylight", nation: "Canada & USA (Pacific Northwest)", region: "Haida & Tlingit coast · raven cycle", type: "world", continent: "americas",
     kind: "Light Thief",
@@ -2599,7 +3404,7 @@ const MYTHS = [
     keywords: "raven steals daylight sun box smokehole haida tlingit trickster pine needle birth light northwest coast"
   },
   {
-    id: "quetzal-topiltzin", scene: "feather", frame: "greca", era: "Toltec & Aztec tradition · codex record",
+    id: "quetzal-topiltzin", scene: "serpentraft", frame: "meso", era: "Toltec & Aztec tradition · codex record",
     tint: ["#1f2e1c", "#9ab06a", "#d4a24e"],
     name: "Topiltzin and the Promise of Return", nation: "Mexico", region: "Tula & the Gulf coast · Toltec tradition", type: "world", continent: "americas",
     kind: "Departed King",
@@ -2615,7 +3420,7 @@ const MYTHS = [
     keywords: "topiltzin quetzalcoatl tula toltec morning star promise return one reed moctezuma cortes raft serpents mexico"
   },
   {
-    id: "sedna-fingers", scene: "princess", frame: "formline", era: "Inuit oral tradition · old telling",
+    id: "sedna-fingers", scene: "seamother", frame: "arctic", era: "Inuit oral tradition · old telling",
     tint: ["#16202e", "#5f8f8b", "#d4a24e"],
     name: "Sedna, Mother of the Sea's Creatures", nation: "Canada & Greenland", region: "Inuit circumpolar tradition", type: "world", continent: "americas",
     kind: "Sea Mother",
@@ -2631,7 +3436,7 @@ const MYTHS = [
     keywords: "sedna sea mother inuit fingers seal whale kayak betrayal shaman comb hair adlivun arctic"
   },
   {
-    id: "hiawatha-peace-tree", scene: "harvest", frame: "formline", era: "Haudenosaunee tradition · oral record",
+    id: "hiawatha-peace-tree", scene: "peacetree", frame: "woodland", era: "Haudenosaunee tradition · oral record",
     tint: ["#1e2a1e", "#9ab06a", "#d4a24e"],
     name: "The Great Tree of Peace", nation: "Canada & USA (Haudenosaunee)", region: "Onondaga · Iroquois confederacy tradition", type: "world", continent: "americas",
     kind: "Peace Charter",
@@ -2647,7 +3452,7 @@ const MYTHS = [
     keywords: "tree of peace peacemaker hiawatha haudenosaunee iroquois white pine buried weapons eagle onondaga confederacy"
   },
   {
-    id: "curupira-two", scene: "spirits", frame: "engraving", era: "Brazilian colonial-era legend · 16th century record",
+    id: "curupira-two", scene: "nightbird", frame: "amazon", era: "Brazilian colonial-era legend · 16th century record",
     obscure: true,
     tint: ["#1e2a1e", "#9ab06a", "#d4a24e"],
     name: "The Matinta Perera's Whistle", nation: "Brazil", region: "Amazon & Pará · whistle-witch legend", type: "world", continent: "americas",
@@ -2664,7 +3469,7 @@ const MYTHS = [
     keywords: "matinta perera whistle witch bird brazil para amazon roof tobacco old woman contract obscure night"
   },
   {
-    id: "patagonia-kiel-maiden", scene: "ogress", frame: "engraving", era: "Tehuelche oral tradition · old telling",
+    id: "patagonia-kiel-maiden", scene: "pampaswind", frame: "patagonia", era: "Tehuelche oral tradition · old telling",
     obscure: true,
     tint: ["#2a2226", "#8a6fa8", "#d4a24e"],
     name: "K'watasana, the Wind-Mother of the Pampas", nation: "Argentina & Chile", region: "Patagonia · Tehuelche wind-lore", type: "world", continent: "americas",
@@ -2681,7 +3486,7 @@ const MYTHS = [
     keywords: "kwatasana patagonia tehuelche wind mother giantess cooking fire steppe gale bribe obscure pampas"
   },
   {
-    id: "mississippian-thunder", scene: "thunderbird", frame: "formline", era: "Mississippian tradition · mound-era record",
+    id: "mississippian-thunder", scene: "chunkey", frame: "mississippian", era: "Mississippian tradition · mound-era record",
     obscure: true,
     tint: ["#1e222e", "#5f8f8b", "#d4a24e"],
     name: "The Red Horns and the Mound City Games", nation: "USA (Midwest)", region: "Cahokia & the Mississippi valley · Mississippian tradition", type: "world", continent: "americas",
@@ -2698,7 +3503,7 @@ const MYTHS = [
     keywords: "red horn cahokia mounds mississippian hero twins chunkey lacrosse sky city earrings shell engraving obscure"
   },
   {
-    id: "quechua-wiraqocha-flood", scene: "harvest", frame: "greca", era: "Inca & pre-Inca tradition · Spanish-era record",
+    id: "quechua-wiraqocha-flood", scene: "lakesun", frame: "andean", era: "Inca & pre-Inca tradition · Spanish-era record",
     obscure: true,
     tint: ["#26221a", "#d4a24e", "#9ab06a"],
     name: "Wiraqucha and the Second Dawn", nation: "Peru & Bolivia", region: "Andes · Inca creation tradition", type: "world", continent: "americas",
@@ -2715,7 +3520,7 @@ const MYTHS = [
     keywords: "wiraqucha viracocha creator flood titicaca sun clay giants second dawn andes inca white robes obscure"
   },
   {
-    id: "inuitt-amorak", scene: "yeti", frame: "formline", era: "Northern Athabaskan oral tradition · old telling",
+    id: "inuitt-amorak", scene: "wolf", frame: "arctic", era: "Northern Athabaskan oral tradition · old telling",
     obscure: true,
     tint: ["#1a1e2a", "#5f8f8b", "#d4a24e"],
     name: "The Winter Wolf That Sings Down the Sky", nation: "Canada (Yukon)", region: "Yukon & Alaska interior · wolf-lore", type: "world", continent: "americas",
@@ -2732,7 +3537,7 @@ const MYTHS = [
     keywords: "winter wolf yukon howl cold aurora herald keeper trapper pack fair lost shelter obscure alaska"
   },
   {
-    id: "sioux-white-buffalo", scene: "horse", frame: "formline", era: "Lakota sacred tradition · 19th century record",
+    id: "sioux-white-buffalo", scene: "buffalo", frame: "plains", era: "Lakota sacred tradition · 19th century record",
     tint: ["#2a2420", "#f0c674", "#d4a24e"],
     name: "White Buffalo Calf Woman", nation: "USA (Great Plains)", region: "Lakota country · sacred pipe tradition", type: "world", continent: "americas",
     kind: "Sacred Teacher",
